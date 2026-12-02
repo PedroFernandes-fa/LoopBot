@@ -1,3 +1,8 @@
+/**
+ * Cliente HTTP do frontend para comunicação com as APIs do backend (/api/*).
+ * Também mantém um cache sincronizado no localStorage para evitar perda
+ * de progresso caso o servidor esteja sem banco externo conectado.
+ */
 const LOCAL_DB_KEY = 'loopbot_players_cache_v1';
 
 async function requestJson(url, options = {}) {

@@ -1,3 +1,9 @@
+/**
+ * Configuração e integração do Google Blockly no LoopBot.
+ * Define os blocos customizados (início, andar, virar, repetir N, enquanto e até),
+ * monta a toolbox conforme o mundo, conta blocos usados, toca som ao encaixar
+ * e serializa os blocos encaixados em JSON para envio à API /api/simulate.
+ */
 import { sound } from './sound.js';
 
 let workspace = null;

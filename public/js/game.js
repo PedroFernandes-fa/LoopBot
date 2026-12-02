@@ -1,3 +1,9 @@
+/**
+ * Controlador principal da tela de fase (#s-fase).
+ * Desenha o tabuleiro 7x7, posiciona o robô e a bandeira, envia o programa
+ * montado no Blockly para /api/simulate, anima passo a passo o resultado
+ * com destaque de blocos/som e exibe os modais de vitória ou erro.
+ */
 import { api } from './api.js';
 import { state, getCurrentWorld, getCurrentLevel } from './state.js';
 import { sound } from './sound.js';

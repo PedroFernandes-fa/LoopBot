@@ -1,3 +1,10 @@
+/**
+ * Endpoint /api/players
+ * Gerencia os alunos e o progresso salvo no servidor:
+ * - GET: lista todos os alunos (usado na Área do Professor)
+ * - POST: cria ou recupera um aluno pelo nome ao iniciar o jogo
+ * - DELETE: apaga todo o progresso salvo
+ */
 import { readJsonBody, sendJson, sendNoContent } from '../lib/http-helpers.js';
 import { clearAllPlayers, listPlayers, loginOrCreatePlayer } from '../lib/storage.js';
 

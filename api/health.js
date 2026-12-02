@@ -1,3 +1,8 @@
+/**
+ * Endpoint GET /api/health
+ * Verifica se a API está ativa e informa qual modo de persistência
+ * está em uso no servidor ("redis", "file" ou "memory").
+ */
 import { sendJson } from '../lib/http-helpers.js';
 import { getStorageMode } from '../lib/storage.js';
 

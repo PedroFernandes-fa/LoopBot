@@ -1,3 +1,8 @@
+/**
+ * Sintetizador de efeitos sonoros usando Web Audio API (sem arquivos MP3).
+ * Gera os sons de encaixar/remover blocos, passo do robô, virada, vitória e erro,
+ * além de destravar o AudioContext no primeiro clique/toque e controlar o botão de Som.
+ */
 import { state } from './state.js';
 
 let audioCtx = null;

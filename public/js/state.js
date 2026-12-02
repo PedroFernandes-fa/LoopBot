@@ -1,3 +1,8 @@
+/**
+ * Estado global compartilhado do frontend.
+ * Armazena os mundos carregados, o jogador atual, preferências de som,
+ * mundo/fase selecionados e helpers para lembrar o último nome digitado.
+ */
 const LAST_PLAYER_KEY = 'loopbot_last_player';
 
 export const state = {

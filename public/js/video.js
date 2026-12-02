@@ -1,3 +1,8 @@
+/**
+ * Controlador das cenas introdutórias animadas (#s-video) exibidas antes
+ * da primeira fase de cada mundo, com barra de progresso automática e botões
+ * de Rever, Pular e Ir para a fase.
+ */
 import { getCurrentWorld } from './state.js';
 import { go } from './navigation.js';
 

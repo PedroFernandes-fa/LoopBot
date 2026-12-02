@@ -1,3 +1,8 @@
+/**
+ * Ponto de entrada (bootstrap) do frontend do LoopBot.
+ * Inicializa todos os módulos (navegação, som, vídeo, jogo e professor),
+ * carrega os mundos da API e configura o botão "Jogar" da tela inicial.
+ */
 import { api } from './api.js';
 import { state, loadLastPlayerName, saveLastPlayerName } from './state.js';
 import { initSoundToggle } from './sound.js';

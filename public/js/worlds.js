@@ -1,3 +1,8 @@
+/**
+ * Renderização da tela de seleção de mundos (#s-mundos).
+ * Calcula quais mundos e fases estão liberados com base nas estrelas do jogador
+ * e constrói os cartões e botões de cada fase.
+ */
 import { state } from './state.js';
 
 function completedInWorld(worldIndex) {

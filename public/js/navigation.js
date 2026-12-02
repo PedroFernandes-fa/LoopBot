@@ -1,3 +1,8 @@
+/**
+ * Controlador de navegação entre as telas da SPA (#s-inicio, #s-mundos,
+ * #s-video, #s-fase e #s-professor). Escuta cliques em elementos [data-go]
+ * e dispara callbacks de ciclo de vida ao entrar ou sair de cada tela.
+ */
 const hooks = {
   onLeaveVideo: () => {},
   onEnterWorlds: () => {},

@@ -1,3 +1,8 @@
+/*
+ * Regras de responsividade para tablets e celulares (<= 820px e <= 480px).
+ * Carregado por último no index.html para sobrescrever corretamente
+ * os grids desktop (mundos em 1 coluna, tabuleiro acima do Blockly e rolagem vertical).
+ */
 @media (max-width: 820px) {
   html, body {
     height: auto;

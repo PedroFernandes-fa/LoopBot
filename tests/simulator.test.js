@@ -1,3 +1,8 @@
+/**
+ * Testes unitários do motor de simulação (lib/simulator.js):
+ * valida sequência, laço repetir N vezes, laços condicionais na espiral,
+ * colisão com parede, detecção de laço infinito e caminho incompleto.
+ */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { simulateProgram } from '../lib/simulator.js';

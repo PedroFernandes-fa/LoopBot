@@ -1,3 +1,7 @@
+/**
+ * Testes de integração dos endpoints da API (/api/health, /api/worlds,
+ * /api/players e /api/simulate), executando os handlers diretamente em memória.
+ */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Readable } from 'node:stream';

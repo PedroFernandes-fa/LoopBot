@@ -1,3 +1,7 @@
+/**
+ * Testes unitários da camada de persistência Upstash Redis REST (lib/storage.js),
+ * simulando as chamadas HTTP ["GET", ...] e ["SET", ...] via mock de fetch.
+ */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {

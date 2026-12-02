@@ -1,3 +1,7 @@
+/**
+ * Endpoint GET /api/worlds
+ * Retorna o catálogo completo de mundos, cenas introdutórias e fases do LoopBot.
+ */
 import { sendJson } from '../lib/http-helpers.js';
 import { WORLDS } from '../lib/worlds-catalog.js';
 

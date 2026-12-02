@@ -1,3 +1,8 @@
+/**
+ * Servidor HTTP local para desenvolvimento (node scripts/dev-server.js).
+ * Simula o comportamento da Vercel localmente: serve os arquivos estáticos de /public
+ * e encaminha as rotas /api/* diretamente para os handlers em /api.
+ */
 import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';

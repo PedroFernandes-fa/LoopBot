@@ -1,3 +1,8 @@
+/*
+ * Estilos base do LoopBot:
+ * Define a paleta de cores (variáveis CSS), reset global, tipografia,
+ * botões reutilizáveis, cabeçalhos de tela e utilitários de layout.
+ */
 :root {
   --dark: #14182B;
   --dark2: #1F2440;

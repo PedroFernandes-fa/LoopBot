@@ -1,3 +1,9 @@
+/**
+ * Controlador da Área do Professor (#s-professor).
+ * Carrega a lista de alunos e progresso via /api/players, verifica o status
+ * de persistência em /api/health e implementa a confirmação em 2 cliques
+ * para o botão "Apagar progresso".
+ */
 import { api } from './api.js';
 import { state } from './state.js';
 

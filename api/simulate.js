@@ -1,3 +1,8 @@
+/**
+ * Endpoint POST /api/simulate
+ * Recebe a árvore de blocos montada no Blockly, executa a simulação do robô
+ * no servidor e, em caso de vitória, salva as estrelas do aluno no armazenamento.
+ */
 import { readJsonBody, sendJson } from '../lib/http-helpers.js';
 import { simulateProgram } from '../lib/simulator.js';
 import { recordPlayerVictory } from '../lib/storage.js';
