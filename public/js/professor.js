@@ -12,9 +12,18 @@ export async function renderProfessor() {
   container.innerHTML = '<p class="muted">Carregando progresso...</p>';
 
   try {
-    const players = await api.listPlayers();
+    const [players, health] = await Promise.all([
+      api.listPlayers(),
+      api.getHealth().catch(() => null)
+    ]);
+
+    const noticeHtml =
+      health && health.storage === 'memory'
+        ? '<p class="muted" style="margin:0 0 12px;font-size:13px;color:var(--brown)">Aviso: banco na nuvem (Upstash Redis) ainda não conectado — o progresso fica salvo apenas neste dispositivo.</p>'
+        : '';
+
     if (!players.length) {
-      container.innerHTML = '<p class="muted">Ninguém jogou ainda.</p>';
+      container.innerHTML = `${noticeHtml}<p class="muted">Ninguém jogou ainda.</p>`;
       return;
     }
 
@@ -38,15 +47,18 @@ export async function renderProfessor() {
       .join('');
 
     container.innerHTML = `
-      <table>
-        <tr>
-          <th>Aluno</th>
-          <th>Fases concluídas</th>
-          <th>Estrelas</th>
-          <th>Última fase</th>
-        </tr>
-        ${rows}
-      </table>
+      ${noticeHtml}
+      <div class="table-wrap">
+        <table>
+          <tr>
+            <th>Aluno</th>
+            <th>Fases concluídas</th>
+            <th>Estrelas</th>
+            <th>Última fase</th>
+          </tr>
+          ${rows}
+        </table>
+      </div>
     `;
   } catch (err) {
     console.error(err);

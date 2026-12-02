@@ -123,28 +123,8 @@ button {
   flex-wrap: wrap;
 }
 
-@media (max-width: 820px) {
-  body {
-    overflow: auto;
-  }
-  .screen {
-    position: relative;
-    min-height: 100vh;
-  }
-  .worlds {
-    grid-template-columns: 1fr;
-  }
-  .game {
-    grid-template-columns: 1fr;
-  }
-  .board {
-    height: auto;
-    width: 100%;
-  }
-  #blockly {
-    min-height: 380px;
-  }
-  #s-inicio h1 {
-    font-size: 56px;
-  }
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 14px;
 }

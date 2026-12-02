@@ -59,6 +59,10 @@ function cachePlayer(player) {
 }
 
 export const api = {
+  getHealth() {
+    return requestJson('/api/health');
+  },
+
   getWorlds() {
     return requestJson('/api/worlds');
   },

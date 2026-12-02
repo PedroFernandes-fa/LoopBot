@@ -1,0 +1,111 @@
+@media (max-width: 820px) {
+  html, body {
+    height: auto;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .screen {
+    position: relative;
+    inset: auto;
+    min-height: 100dvh;
+    padding: 18px 16px;
+    overflow: visible;
+  }
+
+  #s-fase {
+    padding: 14px 12px 24px;
+  }
+
+  .top {
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .top h2 {
+    font-size: 24px;
+  }
+
+  #s-inicio h1 {
+    font-size: 56px;
+  }
+
+  #s-inicio input {
+    width: 100%;
+    max-width: 300px;
+  }
+
+  .worlds {
+    grid-template-columns: 1fr;
+    flex: none;
+  }
+
+  .world {
+    padding: 18px;
+  }
+
+  .levels {
+    margin-top: 12px;
+  }
+
+  .scene {
+    font-size: 22px;
+  }
+
+  .game {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    flex: none;
+  }
+
+  .boardwrap {
+    flex: none;
+    width: 100%;
+  }
+
+  .board {
+    height: auto;
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto;
+  }
+
+  #blockly {
+    min-height: 380px;
+    height: 420px;
+  }
+
+  .modal {
+    padding: 26px 20px;
+  }
+
+  .pbar {
+    width: 110px;
+  }
+}
+
+@media (max-width: 480px) {
+  #s-inicio h1 {
+    font-size: 46px;
+  }
+
+  .btn {
+    font-size: 15px;
+    padding: 11px 18px;
+  }
+
+  .btn.ghost {
+    padding: 9px 16px;
+  }
+
+  .lv {
+    width: 58px;
+    height: 66px;
+    font-size: 18px;
+  }
+
+  th, td {
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+}
