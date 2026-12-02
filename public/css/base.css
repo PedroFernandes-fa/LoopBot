@@ -1,0 +1,150 @@
+:root {
+  --dark: #14182B;
+  --dark2: #1F2440;
+  --dark3: #2E3456;
+  --light: #F4F1EA;
+  --card: #FFFDF8;
+  --orange: #FF8A3D;
+  --brown: #A64B12;
+  --teal: #2BA898;
+  --muted: #5A5F73;
+  --purple: #8A5CD6;
+  --pink: #FBE3E0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  font-family: Inter, sans-serif;
+  background: var(--light);
+  color: var(--dark);
+  overflow: hidden;
+}
+
+h1, h2, h3 {
+  font-family: "Space Grotesk", sans-serif;
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  padding: 22px 28px;
+  overflow: auto;
+}
+
+.screen.show {
+  display: flex;
+}
+
+.btn {
+  font-family: "Space Grotesk", sans-serif;
+  font-weight: 700;
+  font-size: 17px;
+  border: 0;
+  border-radius: 12px;
+  padding: 13px 24px;
+  background: var(--orange);
+  color: var(--dark);
+  transition: transform .1s, filter .15s;
+}
+
+.btn:hover {
+  filter: brightness(1.07);
+}
+
+.btn:active {
+  transform: scale(.97);
+}
+
+.btn.sec {
+  background: var(--dark);
+  color: var(--light);
+}
+
+.btn.ghost {
+  background: transparent;
+  border: 2px solid currentColor;
+  padding: 11px 22px;
+}
+
+.btn:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.back {
+  background: none;
+  border: 2px solid var(--dark);
+  border-radius: 10px;
+  padding: 5px 13px;
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.top h2 {
+  font-size: 28px;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.bar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 820px) {
+  body {
+    overflow: auto;
+  }
+  .screen {
+    position: relative;
+    min-height: 100vh;
+  }
+  .worlds {
+    grid-template-columns: 1fr;
+  }
+  .game {
+    grid-template-columns: 1fr;
+  }
+  .board {
+    height: auto;
+    width: 100%;
+  }
+  #blockly {
+    min-height: 380px;
+  }
+  #s-inicio h1 {
+    font-size: 56px;
+  }
+}

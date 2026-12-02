@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LoopBot</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/screens.css">
+  <link rel="stylesheet" href="/css/game.css">
+  <script src="/vendor/blockly_compressed.js"></script>
+  <script src="/vendor/pt-br.js"></script>
+</head>
+<body>
+
+  <!-- 1 INÍCIO -->
+  <section class="screen show" id="s-inicio">
+    <svg class="bob" width="120" height="120" viewBox="0 0 100 100" aria-label="Robô LoopBot">
+      <rect x="15" y="30" width="70" height="55" rx="14" fill="#2BA898"/>
+      <rect x="30" y="45" width="14" height="14" rx="4" fill="#14182B"/>
+      <rect x="56" y="45" width="14" height="14" rx="4" fill="#14182B"/>
+      <rect x="38" y="68" width="24" height="7" rx="3" fill="#14182B"/>
+      <line x1="50" y1="30" x2="50" y2="12" stroke="#2BA898" stroke-width="5"/>
+      <circle cx="50" cy="10" r="7" fill="#FF8A3D"/>
+    </svg>
+    <h1>LoopBot</h1>
+    <p class="muted" style="color:#B9BCCB;margin:0;font-size:18px">Aprenda laços de repetição programando um robô</p>
+    <input id="nome" placeholder="Digite seu nome" maxlength="30">
+    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
+      <button class="btn" id="b-jogar">Jogar</button>
+      <button class="btn ghost" style="color:var(--light)" data-go="professor">Área do professor</button>
+    </div>
+  </section>
+
+  <!-- 2 MUNDOS -->
+  <section class="screen" id="s-mundos">
+    <div class="top">
+      <button class="back" data-go="inicio">←</button>
+      <h2>Escolha o mundo</h2>
+      <span class="spacer"></span>
+      <span class="muted" id="ola"></span>
+    </div>
+    <div class="worlds" id="worlds"></div>
+  </section>
+
+  <!-- 3 VÍDEO -->
+  <section class="screen" id="s-video">
+    <div class="top">
+      <button class="back" data-go="mundos">←</button>
+      <h2 id="v-title"></h2>
+    </div>
+    <div class="player" id="player">
+      <div class="prog"><i id="v-prog"></i></div>
+    </div>
+    <div class="bar" style="justify-content:flex-end;margin-top:14px">
+      <button class="btn ghost" id="v-rever">Rever</button>
+      <button class="btn ghost" id="v-pular">Pular</button>
+      <button class="btn" id="v-ir">Ir para a fase</button>
+    </div>
+  </section>
+
+  <!-- 4 FASE -->
+  <section class="screen" id="s-fase">
+    <div class="top" style="margin-bottom:10px">
+      <button class="back" data-go="mundos">←</button>
+      <h2 id="f-title"></h2>
+      <span class="spacer"></span>
+      <button class="btn ghost" style="padding:7px 14px;font-size:14px" id="f-som">🔊 Som</button>
+    </div>
+    <div class="game">
+      <div class="left">
+        <div class="goal" id="f-goal"></div>
+        <div class="boardwrap"><div class="board" id="board"></div></div>
+      </div>
+      <div class="right">
+        <div id="blockly"></div>
+        <div class="bar">
+          <span class="count" id="f-count"></span>
+          <span class="spacer"></span>
+          <button class="btn ghost" id="f-limpar">Limpar</button>
+          <button class="btn" id="f-exec">▶ Executar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 PROFESSOR -->
+  <section class="screen" id="s-professor">
+    <div class="top">
+      <button class="back" data-go="inicio">←</button>
+      <h2>Área do professor</h2>
+      <span class="spacer"></span>
+      <button class="btn ghost" id="p-apagar" style="padding:8px 16px;font-size:14px">Apagar progresso</button>
+    </div>
+    <p class="muted" style="margin:0 0 14px">Progresso dos alunos salvo no servidor LoopBot.</p>
+    <div id="p-tabela"></div>
+  </section>
+
+  <!-- RESULTADOS -->
+  <div class="overlay" id="o-acerto">
+    <div class="modal">
+      <div class="stars" id="a-stars"></div>
+      <h2 style="font-size:40px">Fase concluída!</h2>
+      <div class="stats" id="a-stats"></div>
+      <p class="muted" id="a-dica" style="margin:0"></p>
+      <div class="bar" style="justify-content:center">
+        <button class="btn ghost" id="a-denovo">Jogar de novo</button>
+        <button class="btn" id="a-prox">Próxima fase</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="o-erro">
+    <div class="modal err">
+      <div style="font-size:60px">💥</div>
+      <h2 style="font-size:34px" id="e-title"></h2>
+      <p id="e-dica" style="margin:0;font-size:17px;line-height:1.45"></p>
+      <button class="btn" id="e-tentar">Tentar de novo</button>
+    </div>
+  </div>
+
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>

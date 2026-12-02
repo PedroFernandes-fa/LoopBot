@@ -1,0 +1,103 @@
+#s-fase {
+  padding: 14px 20px;
+}
+
+.game {
+  display: grid;
+  grid-template-columns: minmax(280px, 44%) 1fr;
+  gap: 16px;
+  flex: 1;
+  min-height: 0;
+}
+
+.left {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+
+.boardwrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.board {
+  position: relative;
+  background: var(--dark2);
+  border-radius: 16px;
+  padding: 10px;
+  aspect-ratio: 1;
+  height: 100%;
+  max-width: 100%;
+  display: grid;
+  gap: 5px;
+}
+
+.cell {
+  border-radius: 7px;
+  background: var(--dark3);
+}
+
+.cell.wall {
+  background: var(--dark);
+}
+
+.piece {
+  position: absolute;
+  transition: left .32s ease, top .32s ease, transform .25s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.piece svg {
+  width: 90%;
+  height: 90%;
+}
+
+.robot.crash {
+  animation: shake .35s;
+}
+
+@keyframes shake {
+  25% { translate: -6px 0; }
+  75% { translate: 6px 0; }
+}
+
+.goal {
+  font-size: 14px;
+  color: var(--muted);
+  background: var(--card);
+  border-radius: 12px;
+  padding: 10px 14px;
+  line-height: 1.4;
+}
+
+.right {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+
+#blockly {
+  flex: 1;
+  min-height: 260px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 2px solid #DDD7CB;
+}
+
+.count {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.count b {
+  color: var(--dark);
+}
