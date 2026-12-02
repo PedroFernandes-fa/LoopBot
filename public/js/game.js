@@ -215,6 +215,7 @@ export function initGameControls(onOpenVideo) {
 
   execBtn.addEventListener('click', async () => {
     if (state.running) return;
+    sound.unlock();
 
     const blocks = serializeProgram();
     if (!blocks.length) {

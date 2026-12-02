@@ -1,5 +1,8 @@
+import { sound } from './sound.js';
+
 let workspace = null;
 let blocksDefined = false;
+let suppressSounds = false;
 
 function defineCustomBlocks() {
   if (blocksDefined) return;
@@ -95,8 +98,19 @@ export function ensureWorkspace(onChange) {
       grid: { spacing: 24, length: 2, colour: '#E4DED2', snap: true }
     });
     workspace.addChangeListener((event) => {
-      if (!event.isUiEvent && onChange) {
-        onChange();
+      if (!event.isUiEvent) {
+        if (!suppressSounds) {
+          if (event.type === Blockly.Events.BLOCK_MOVE && event.newParentId && event.newParentId !== event.oldParentId) {
+            sound.snap();
+          } else if (event.type === Blockly.Events.BLOCK_CREATE) {
+            sound.snap();
+          } else if (event.type === Blockly.Events.BLOCK_DELETE) {
+            sound.remove();
+          }
+        }
+        if (onChange) {
+          onChange();
+        }
       }
     });
   }
@@ -105,27 +119,41 @@ export function ensureWorkspace(onChange) {
 
 export function resetWorkspaceForWorld(worldIndex, onChange) {
   const ws = ensureWorkspace(onChange);
-  ws.updateToolbox(buildToolbox(worldIndex));
-  ws.clear();
-  const startBlock = ws.newBlock('lb_inicio');
-  startBlock.initSvg();
-  startBlock.render();
-  startBlock.moveBy(30, 30);
-  startBlock.setDeletable(false);
+  suppressSounds = true;
+  try {
+    ws.updateToolbox(buildToolbox(worldIndex));
+    ws.clear();
+    const startBlock = ws.newBlock('lb_inicio');
+    startBlock.initSvg();
+    startBlock.render();
+    startBlock.moveBy(30, 30);
+    startBlock.setDeletable(false);
+  } finally {
+    setTimeout(() => {
+      suppressSounds = false;
+    }, 0);
+  }
 }
 
 export function clearUserBlocks() {
   if (!workspace) return;
-  const startBlock = workspace.getAllBlocks(false).find((b) => b.type === 'lb_inicio');
-  const next = startBlock ? startBlock.getNextBlock() : null;
-  if (next) {
-    next.dispose(false);
-  }
-  workspace.getTopBlocks(false).forEach((b) => {
-    if (b.type !== 'lb_inicio') {
-      b.dispose(false);
+  suppressSounds = true;
+  try {
+    const startBlock = workspace.getAllBlocks(false).find((b) => b.type === 'lb_inicio');
+    const next = startBlock ? startBlock.getNextBlock() : null;
+    if (next) {
+      next.dispose(false);
     }
-  });
+    workspace.getTopBlocks(false).forEach((b) => {
+      if (b.type !== 'lb_inicio') {
+        b.dispose(false);
+      }
+    });
+  } finally {
+    setTimeout(() => {
+      suppressSounds = false;
+    }, 0);
+  }
 }
 
 export function resizeWorkspace() {
