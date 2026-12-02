@@ -3,13 +3,13 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import healthHandler from './api/health.js';
-import worldsHandler from './api/worlds.js';
-import playersHandler from './api/players.js';
-import simulateHandler from './api/simulate.js';
+import healthHandler from '../api/health.js';
+import worldsHandler from '../api/worlds.js';
+import playersHandler from '../api/players.js';
+import simulateHandler from '../api/simulate.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const PUBLIC_DIR = path.join(__dirname, 'public');
+const PUBLIC_DIR = path.resolve(__dirname, '..', 'public');
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',

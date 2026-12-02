@@ -7,8 +7,9 @@ Aplicação educacional para ensinar laços de repetição programando um robô 
 ```text
 LoopBot/
 ├── package.json              # Scripts dev e test (Node.js >= 20)
-├── vercel.json               # Headers de cache para arquivos do Blockly
-├── server.js                 # Servidor HTTP local (dev)
+├── vercel.json               # Configuração da Vercel e cache para o Blockly
+├── scripts/
+│   └── dev-server.js         # Servidor HTTP local (dev)
 ├── lib/
 │   ├── worlds-catalog.js     # Catálogo dos 3 mundos, cenas introdutórias e 9 fases
 │   ├── simulator.js          # Simulador do robô, estrelas e blocos economizados
@@ -33,7 +34,7 @@ LoopBot/
 ## Como executar localmente
 
 ```powershell
-node server.js
+node scripts/dev-server.js
 ```
 
 Acesse: **http://localhost:3000**
