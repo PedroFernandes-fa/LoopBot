@@ -6,6 +6,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { simulateProgram } from '../lib/simulator.js';
+import { WORLDS } from '../lib/worlds-catalog.js';
 
 test('Mundo 1 Fase 1: completa com 3 estrelas em sequência', () => {
   const result = simulateProgram({
@@ -110,4 +111,27 @@ test('Detecta programa incompleto que não alcança a bandeira', () => {
   });
 
   assert.equal(result.status, 'INCOMPLETE');
+});
+
+test('Todas as 9 melhores soluções (bestSolution) completam a fase com 3 estrelas', () => {
+  WORLDS.forEach((world, worldIndex) => {
+    world.levels.forEach((level, levelIndex) => {
+      assert.ok(Array.isArray(level.bestSolution) && level.bestSolution.length > 0);
+      const result = simulateProgram({
+        worldIndex,
+        levelIndex,
+        blocks: level.bestSolution
+      });
+      assert.equal(
+        result.status,
+        'VICTORY',
+        `Falha na solução do Mundo ${worldIndex + 1} Fase ${levelIndex + 1}: ${result.status}`
+      );
+      assert.equal(
+        result.stars,
+        3,
+        `Solução do Mundo ${worldIndex + 1} Fase ${levelIndex + 1} deveria dar 3 estrelas (deu ${result.stars})`
+      );
+    });
+  });
 });

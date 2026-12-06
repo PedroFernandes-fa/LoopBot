@@ -38,8 +38,8 @@ function handleSelectLevel(worldIndex, levelIndex) {
   }
 }
 
-async function ensureWorldsLoaded() {
-  if (state.worlds.length) return;
+async function ensureWorldsLoaded({ force = false } = {}) {
+  if (state.worlds.length && !force) return;
   try {
     state.worlds = await api.getWorlds();
   } catch (err) {
@@ -64,7 +64,7 @@ async function loadInviteFromUrl() {
 }
 
 async function enterAfterAuth(user, { joinedClass } = {}) {
-  await ensureWorldsLoaded();
+  await ensureWorldsLoaded({ force: true });
 
   if (joinedClass) {
     openClassScreen(joinedClass.id);

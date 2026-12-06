@@ -3,7 +3,7 @@
  * Calcula quais mundos e fases estão liberados com base nas estrelas do jogador
  * e constrói os cartões e botões de cada fase.
  */
-import { getRoleLabel, state } from './state.js';
+import { getRoleLabel, isTeacher, state } from './state.js';
 
 function completedInWorld(worldIndex) {
   const world = state.worlds[worldIndex];
@@ -12,6 +12,7 @@ function completedInWorld(worldIndex) {
 }
 
 function isWorldUnlocked(worldIndex) {
+  if (isTeacher()) return true;
   if (worldIndex === 0) return true;
   const prevWorld = state.worlds[worldIndex - 1];
   return prevWorld && completedInWorld(worldIndex - 1) >= prevWorld.levels.length;
@@ -40,7 +41,9 @@ export function renderWorlds(onSelectLevel) {
     const levelsEl = card.querySelector('.levels');
     world.levels.forEach((_, levelIndex) => {
       const stars = state.player.progress[`${worldIndex}-${levelIndex}`] || 0;
-      const canPlay = unlocked && (levelIndex === 0 || Boolean(state.player.progress[`${worldIndex}-${levelIndex - 1}`]));
+      const canPlay =
+        isTeacher() ||
+        (unlocked && (levelIndex === 0 || Boolean(state.player.progress[`${worldIndex}-${levelIndex - 1}`])));
 
       const btn = document.createElement('button');
       btn.className = `lv${stars ? ' done' : ''}`;

@@ -225,3 +225,57 @@ export function serializeProgram() {
 
   return serializeChain(startBlock.getNextBlock());
 }
+
+/**
+ * Monta programaticamente uma árvore de blocos (ex.: melhor solução do professor)
+ * encaixada abaixo do bloco inicial `lb_inicio`.
+ */
+export function loadProgramBlocks(nodes) {
+  if (!workspace || !Array.isArray(nodes)) return;
+  clearUserBlocks();
+
+  suppressSounds = true;
+  try {
+    const startBlock = workspace.getAllBlocks(false).find((b) => b.type === 'lb_inicio');
+    if (!startBlock) return;
+
+    const buildChain = (list) => {
+      let first = null;
+      let prev = null;
+
+      for (const node of list) {
+        const block = workspace.newBlock(node.type);
+        if (node.type === 'lb_repetir' && node.repeatCount !== undefined && node.repeatCount !== null) {
+          block.setFieldValue(String(node.repeatCount), 'N');
+        }
+        block.initSvg();
+        block.render();
+
+        if (Array.isArray(node.body) && node.body.length && block.getInput('DO')) {
+          const innerFirst = buildChain(node.body);
+          if (innerFirst && innerFirst.previousConnection) {
+            block.getInput('DO').connection.connect(innerFirst.previousConnection);
+          }
+        }
+
+        if (!first) {
+          first = block;
+        } else if (prev && prev.nextConnection && block.previousConnection) {
+          prev.nextConnection.connect(block.previousConnection);
+        }
+        prev = block;
+      }
+
+      return first;
+    };
+
+    const head = buildChain(nodes);
+    if (head && startBlock.nextConnection && head.previousConnection) {
+      startBlock.nextConnection.connect(head.previousConnection);
+    }
+  } finally {
+    setTimeout(() => {
+      suppressSounds = false;
+    }, 0);
+  }
+}

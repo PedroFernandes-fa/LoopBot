@@ -5,12 +5,13 @@
  * com destaque de blocos/som e exibe os modais de vitória ou erro.
  */
 import { api } from './api.js';
-import { state, getCurrentWorld, getCurrentLevel } from './state.js';
+import { state, getCurrentWorld, getCurrentLevel, isTeacher } from './state.js';
 import { sound } from './sound.js';
 import { go } from './navigation.js';
 import {
   resetWorkspaceForWorld,
   clearUserBlocks,
+  loadProgramBlocks,
   resizeWorkspace,
   highlightBlock,
   countUsedBlocks,
@@ -269,6 +270,18 @@ export function initGameControls(onOpenVideo) {
     resetRobot();
     updateBlockCount();
   });
+
+  const solutionBtn = document.getElementById('f-solucao');
+  if (solutionBtn) {
+    solutionBtn.addEventListener('click', () => {
+      if (state.running || !isTeacher()) return;
+      const level = getCurrentLevel();
+      if (!level || !Array.isArray(level.bestSolution)) return;
+      loadProgramBlocks(level.bestSolution);
+      resetRobot();
+      updateBlockCount();
+    });
+  }
 
   document.getElementById('e-tentar').addEventListener('click', () => {
     document.getElementById('o-erro').classList.remove('show');

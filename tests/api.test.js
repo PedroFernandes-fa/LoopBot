@@ -110,4 +110,31 @@ test('Fluxo completo autenticado: aluno cadastra, simula vitória e recupera pro
   assert.equal(meRes.status, 200);
   assert.equal(meRes.json().user.name, 'Pedro');
   assert.equal(meRes.json().user.totalStars, 3);
+
+  // Aluno NÃO recebe bestSolution em /api/worlds
+  const studentWorlds = await invokeHandler(worldsHandler, {
+    method: 'GET',
+    cookie: studentReg.cookie
+  });
+  assert.equal(studentWorlds.status, 200);
+  assert.equal(studentWorlds.json()[0].levels[0].bestSolution, undefined);
+
+  // Professor RECEBE bestSolution em /api/worlds
+  const teacherReg = await invokeHandler(authHandler, {
+    method: 'POST',
+    url: '/api/auth/register',
+    body: {
+      name: 'Prof. Carla',
+      email: 'carla@loopbot.dev',
+      role: 'teacher',
+      password: 'LoopBot2@'
+    }
+  });
+  const teacherWorlds = await invokeHandler(worldsHandler, {
+    method: 'GET',
+    cookie: teacherReg.cookie
+  });
+  assert.equal(teacherWorlds.status, 200);
+  assert.ok(Array.isArray(teacherWorlds.json()[0].levels[0].bestSolution));
+  assert.equal(teacherWorlds.json()[0].levels[0].bestSolution.length, 3);
 });
