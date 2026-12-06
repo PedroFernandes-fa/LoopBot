@@ -806,3 +806,102 @@ tr.me-row td {
   padding: 12px 14px;
   border-radius: 12px;
 }
+
+/* Medalhas / Conquistas */
+.new-badges {
+  width: 100%;
+  background: rgba(43, 168, 152, 0.14);
+  border: 1px solid rgba(43, 168, 152, 0.45);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+
+.new-badges-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #1A7A6D;
+}
+
+.new-badges-list {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.new-badge-chip {
+  background: #fff;
+  border: 1px solid #D8D1C4;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 14px;
+  color: var(--dark);
+}
+
+.badges-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px;
+}
+
+.badge-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--light);
+  border: 2px solid #E4DED2;
+}
+
+.badge-card.unlocked {
+  border-color: var(--teal);
+  background: rgba(43, 168, 152, 0.08);
+}
+
+.badge-card.locked {
+  opacity: 0.52;
+  filter: grayscale(0.8);
+}
+
+.badge-icon {
+  font-size: 28px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.badge-card b {
+  display: block;
+  font-size: 15px;
+  color: var(--dark);
+}
+
+.badge-card p {
+  margin: 3px 0 4px;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+.badge-card small {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--brown);
+}
+
+.rank-badges {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.rank-badge-icon {
+  font-size: 18px;
+  line-height: 1;
+  cursor: default;
+}

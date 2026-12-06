@@ -150,6 +150,26 @@ export async function renderProfile() {
       </div>
 
       <div class="profile-card" style="margin-top:16px">
+        <h3>Medalhas (${freshUser.badgeCount || 0}/${(freshUser.badges || []).length})</h3>
+        <div class="badges-grid">
+          ${(freshUser.badges || [])
+            .map(
+              (b) => `
+                <div class="badge-card${b.unlocked ? ' unlocked' : ' locked'}">
+                  <span class="badge-icon" aria-hidden="true">${b.icon}</span>
+                  <div>
+                    <b>${escapeHtml(b.title)}</b>
+                    <p>${escapeHtml(b.description)}</p>
+                    ${b.unlocked && b.unlockedAt ? `<small>Conquistada em ${escapeHtml(formatDate(b.unlockedAt))}</small>` : '<small>Bloqueada</small>'}
+                  </div>
+                </div>
+              `
+            )
+            .join('')}
+        </div>
+      </div>
+
+      <div class="profile-card" style="margin-top:16px">
         <h3>${teacher ? 'Minhas turmas' : 'Minha turma'}</h3>
         ${classesHtml}
       </div>

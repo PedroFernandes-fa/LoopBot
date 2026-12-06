@@ -152,6 +152,12 @@ export async function renderClassDetail() {
       .map((student) => {
         const pct = student.totalLevels > 0 ? (student.completedLevels / student.totalLevels) * 100 : 0;
         const isMe = state.player && state.player.id === student.id;
+        const unlockedBadges = (student.badges || []).filter((b) => b.unlocked);
+        const badgesHtml = unlockedBadges.length
+          ? unlockedBadges
+              .map((b) => `<span class="rank-badge-icon" title="${escapeHtml(b.title)}">${b.icon}</span>`)
+              .join('')
+          : '<span class="muted">-</span>';
         return `
           <tr class="${isMe ? 'me-row' : ''}">
             <td><b>${formatRankBadge(student.rank)}</b></td>
@@ -163,6 +169,7 @@ export async function renderClassDetail() {
               </div>
             </td>
             <td>${student.totalStars} ★ de ${student.maxStars}</td>
+            <td><div class="rank-badges">${badgesHtml}</div></td>
             <td>${escapeHtml(student.lastLevel || '-')}</td>
           </tr>
         `;
@@ -177,6 +184,7 @@ export async function renderClassDetail() {
             <th>Aluno</th>
             <th>Fases concluídas</th>
             <th>Estrelas</th>
+            <th>Medalhas</th>
             <th>Última fase</th>
           </tr>
           ${rows}

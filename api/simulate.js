@@ -23,12 +23,15 @@ export default async function handler(req, res) {
     const result = simulateProgram({ worldIndex, levelIndex, blocks });
 
     if (result.status === 'VICTORY') {
-      result.player = await recordUserVictory(
+      const { newBadges, ...player } = await recordUserVictory(
         user.id,
         worldIndex,
         levelIndex,
-        result.stars
+        result.stars,
+        { usedHint: Boolean(body?.usedHint) }
       );
+      result.player = player;
+      result.newBadges = newBadges;
     }
 
     return sendJson(res, 200, result);

@@ -25,6 +25,7 @@ let flagPos = { x: 0, y: 0 };
 let rotationDeg = 0;
 let speedMultiplier = 1;
 let debugSession = null;
+let hintUsedInLevel = false;
 
 const ACTION_LABELS = {
   MOVE: 'andar',
@@ -195,10 +196,14 @@ export function openLevel() {
     `</div>` +
     `<div class="goal-hint hidden" id="f-hint"><b>Dica:</b> ${level.hint}</div>`;
 
+  hintUsedInLevel = false;
   const hintBtn = document.getElementById('b-toggle-hint');
   const hintBox = document.getElementById('f-hint');
   hintBtn.addEventListener('click', () => {
     const isHidden = hintBox.classList.toggle('hidden');
+    if (!isHidden) {
+      hintUsedInLevel = true;
+    }
     hintBtn.textContent = isHidden ? '💡 Ver dica' : 'Ocultar dica';
   });
 
@@ -277,6 +282,21 @@ function showVictory(result) {
   }
 
   document.getElementById('a-stats').innerHTML = statsHtml;
+  const badgesEl = document.getElementById('a-badges');
+  if (badgesEl) {
+    const newBadges = Array.isArray(result.newBadges) ? result.newBadges : [];
+    if (newBadges.length) {
+      badgesEl.innerHTML =
+        `<span class="new-badges-title">🏅 Nova${newBadges.length > 1 ? 's' : ''} medalha${newBadges.length > 1 ? 's' : ''} desbloqueada${newBadges.length > 1 ? 's' : ''}!</span>` +
+        `<div class="new-badges-list">${newBadges
+          .map((b) => `<span class="new-badge-chip">${b.icon} <b>${b.title}</b></span>`)
+          .join('')}</div>`;
+      badgesEl.classList.remove('hidden');
+    } else {
+      badgesEl.innerHTML = '';
+      badgesEl.classList.add('hidden');
+    }
+  }
   document.getElementById('a-dica').textContent = result.hint;
 
   const world = getCurrentWorld();
@@ -341,7 +361,8 @@ export function initGameControls(onOpenVideo) {
             playerName: state.player.name,
             worldIndex: state.currentWorld,
             levelIndex: state.currentLevel,
-            blocks
+            blocks,
+            usedHint: hintUsedInLevel
           });
 
           const steps = Array.isArray(result.steps) ? result.steps : [];
@@ -407,7 +428,8 @@ export function initGameControls(onOpenVideo) {
         playerName: state.player.name,
         worldIndex: state.currentWorld,
         levelIndex: state.currentLevel,
-        blocks
+        blocks,
+        usedHint: hintUsedInLevel
       });
 
       await replaySteps(result.steps || []);
