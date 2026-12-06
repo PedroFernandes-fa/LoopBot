@@ -320,6 +320,15 @@ export function initClassControls() {
     });
   }
 
+  // Professor: exportar relatório CSV da turma
+  const exportCsvBtn = document.getElementById('b-export-csv');
+  if (exportCsvBtn) {
+    exportCsvBtn.addEventListener('click', () => {
+      if (!state.currentClassId || !isTeacher()) return;
+      window.location.href = `/api/classes/export?id=${encodeURIComponent(state.currentClassId)}`;
+    });
+  }
+
   // Professor: adicionar e remover professores da turma
   const addTeacherForm = document.getElementById('form-add-teacher');
   const addTeacherEmail = document.getElementById('add-teacher-email');

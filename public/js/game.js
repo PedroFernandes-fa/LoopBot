@@ -23,8 +23,101 @@ let robotPos = { x: 0, y: 0, d: 1 };
 let startPos = { x: 0, y: 0, d: 1 };
 let flagPos = { x: 0, y: 0 };
 let rotationDeg = 0;
+let speedMultiplier = 1;
+let debugSession = null;
+
+const ACTION_LABELS = {
+  MOVE: 'andar',
+  TURN_LEFT: 'virar à esquerda ⟲',
+  TURN_RIGHT: 'virar à direita ⟳',
+  CRASH: 'colisão com parede!'
+};
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function clearDebugSession({ resetPosition = false } = {}) {
+  debugSession = null;
+  highlightBlock(null);
+  const bar = document.getElementById('f-debug-bar');
+  const stopBtn = document.getElementById('f-stop-debug');
+  if (bar) bar.classList.add('hidden');
+  if (stopBtn) stopBtn.classList.add('hidden');
+  if (resetPosition) {
+    resetRobot();
+  }
+}
+
+function updateDebugBar(step, totalSteps) {
+  const bar = document.getElementById('f-debug-bar');
+  const stepEl = document.getElementById('f-debug-step');
+  const loopsEl = document.getElementById('f-debug-loops');
+  const stopBtn = document.getElementById('f-stop-debug');
+  if (!bar || !stepEl || !loopsEl) return;
+
+  bar.classList.remove('hidden');
+  if (stopBtn) stopBtn.classList.remove('hidden');
+
+  const actionText = ACTION_LABELS[step.action] || step.action;
+  stepEl.textContent = `Debug · Passo ${step.stepNumber || 1}/${totalSteps}: ${actionText}`;
+
+  const stack = Array.isArray(step.loopStack) ? step.loopStack : [];
+  if (!stack.length) {
+    loopsEl.innerHTML = '<span class="debug-pill">Fora de laço</span>';
+  } else {
+    loopsEl.innerHTML = stack
+      .map((frame) => {
+        const counter = frame.total ? `${frame.iteration}/${frame.total}` : `iteração ${frame.iteration}`;
+        return `<span class="debug-pill">${frame.label} (${counter})</span>`;
+      })
+      .join(' › ');
+  }
+}
+
+function applySingleStep(step, robotEl) {
+  highlightBlock(step.blockId);
+
+  if (step.action === 'MOVE') {
+    robotPos.x = step.x;
+    robotPos.y = step.y;
+    robotPos.d = step.direction;
+    drawPieces();
+    sound.step();
+    return 380;
+  }
+  if (step.action === 'TURN_LEFT') {
+    robotPos.d = step.direction;
+    rotationDeg -= 90;
+    robotEl.style.transform = `rotate(${rotationDeg}deg)`;
+    sound.turn();
+    return 320;
+  }
+  if (step.action === 'TURN_RIGHT') {
+    robotPos.d = step.direction;
+    rotationDeg += 90;
+    robotEl.style.transform = `rotate(${rotationDeg}deg)`;
+    sound.turn();
+    return 320;
+  }
+  if (step.action === 'CRASH') {
+    robotEl.classList.remove('crash');
+    robotEl.offsetHeight;
+    robotEl.classList.add('crash');
+    sound.error();
+    return 450;
+  }
+  return 200;
+}
+
+function finishSimulationResult(result) {
+  if (result.status === 'VICTORY') {
+    showVictory(result);
+  } else {
+    if (result.status !== 'CRASH') {
+      sound.error();
+    }
+    showError(result.title, result.hint);
+  }
+}
 
 export function updateBlockCount() {
   const level = getCurrentLevel();
@@ -147,7 +240,11 @@ export function openLevel() {
   rotationDeg = (startPos.d - 2) * 90;
 
   go('fase');
-  resetWorkspaceForWorld(state.currentWorld, updateBlockCount);
+  clearDebugSession();
+  resetWorkspaceForWorld(state.currentWorld, () => {
+    if (debugSession) clearDebugSession({ resetPosition: true });
+    updateBlockCount();
+  });
   updateBlockCount();
   setTimeout(() => {
     resizeWorkspace();
@@ -195,34 +292,8 @@ async function replaySteps(steps) {
   const robotEl = document.getElementById('p-robo');
 
   for (const step of steps) {
-    highlightBlock(step.blockId);
-
-    if (step.action === 'MOVE') {
-      robotPos.x = step.x;
-      robotPos.y = step.y;
-      robotPos.d = step.direction;
-      drawPieces();
-      sound.step();
-      await wait(380);
-    } else if (step.action === 'TURN_LEFT') {
-      robotPos.d = step.direction;
-      rotationDeg -= 90;
-      robotEl.style.transform = `rotate(${rotationDeg}deg)`;
-      sound.turn();
-      await wait(320);
-    } else if (step.action === 'TURN_RIGHT') {
-      robotPos.d = step.direction;
-      rotationDeg += 90;
-      robotEl.style.transform = `rotate(${rotationDeg}deg)`;
-      sound.turn();
-      await wait(320);
-    } else if (step.action === 'CRASH') {
-      robotEl.classList.remove('crash');
-      robotEl.offsetHeight;
-      robotEl.classList.add('crash');
-      sound.error();
-      await wait(450);
-    }
+    const baseDelay = applySingleStep(step, robotEl);
+    await wait(Math.round(baseDelay / speedMultiplier));
   }
 
   highlightBlock(null);
@@ -230,9 +301,93 @@ async function replaySteps(steps) {
 
 export function initGameControls(onOpenVideo) {
   const execBtn = document.getElementById('f-exec');
+  const stepBtn = document.getElementById('f-step');
+  const stopDebugBtn = document.getElementById('f-stop-debug');
+  const speedBtn = document.getElementById('f-speed');
+
+  if (speedBtn) {
+    speedBtn.addEventListener('click', () => {
+      speedMultiplier = speedMultiplier === 1 ? 2 : 1;
+      speedBtn.textContent = `⚡ ${speedMultiplier}x`;
+    });
+  }
+
+  if (stopDebugBtn) {
+    stopDebugBtn.addEventListener('click', () => {
+      if (state.running) return;
+      clearDebugSession({ resetPosition: true });
+    });
+  }
+
+  if (stepBtn) {
+    stepBtn.addEventListener('click', async () => {
+      if (state.running) return;
+      sound.unlock();
+
+      if (!debugSession) {
+        const blocks = serializeProgram();
+        if (!blocks.length) {
+          showError('Nenhum bloco encaixado', 'Arraste os blocos e encaixe embaixo de "quando ▶ executar".');
+          return;
+        }
+
+        state.running = true;
+        stepBtn.disabled = true;
+        execBtn.disabled = true;
+        resetRobot();
+
+        try {
+          const result = await api.simulateProgram({
+            playerName: state.player.name,
+            worldIndex: state.currentWorld,
+            levelIndex: state.currentLevel,
+            blocks
+          });
+
+          const steps = Array.isArray(result.steps) ? result.steps : [];
+          if (!steps.length) {
+            finishSimulationResult(result);
+            return;
+          }
+
+          debugSession = { result, steps, index: 0 };
+        } catch (err) {
+          console.error(err);
+          sound.error();
+          showError('Algo deu errado', 'Não foi possível iniciar o modo passo a passo.');
+          return;
+        } finally {
+          state.running = false;
+          stepBtn.disabled = false;
+          execBtn.disabled = false;
+        }
+      }
+
+      const robotEl = document.getElementById('p-robo');
+      const step = debugSession.steps[debugSession.index];
+      debugSession.index++;
+
+      applySingleStep(step, robotEl);
+      updateDebugBar(step, debugSession.steps.length);
+
+      if (debugSession.index >= debugSession.steps.length) {
+        const finalResult = debugSession.result;
+        state.running = true;
+        stepBtn.disabled = true;
+        execBtn.disabled = true;
+        await wait(380);
+        clearDebugSession();
+        state.running = false;
+        stepBtn.disabled = false;
+        execBtn.disabled = false;
+        finishSimulationResult(finalResult);
+      }
+    });
+  }
 
   execBtn.addEventListener('click', async () => {
     if (state.running) return;
+    clearDebugSession();
     sound.unlock();
 
     const blocks = serializeProgram();
@@ -243,6 +398,7 @@ export function initGameControls(onOpenVideo) {
 
     state.running = true;
     execBtn.disabled = true;
+    if (stepBtn) stepBtn.disabled = true;
     resetRobot();
     await wait(250);
 
@@ -255,15 +411,7 @@ export function initGameControls(onOpenVideo) {
       });
 
       await replaySteps(result.steps || []);
-
-      if (result.status === 'VICTORY') {
-        showVictory(result);
-      } else {
-        if (result.status !== 'CRASH') {
-          sound.error();
-        }
-        showError(result.title, result.hint);
-      }
+      finishSimulationResult(result);
     } catch (err) {
       console.error(err);
       highlightBlock(null);
@@ -272,11 +420,13 @@ export function initGameControls(onOpenVideo) {
     } finally {
       state.running = false;
       execBtn.disabled = false;
+      if (stepBtn) stepBtn.disabled = false;
     }
   });
 
   document.getElementById('f-limpar').addEventListener('click', () => {
     if (state.running) return;
+    clearDebugSession();
     clearUserBlocks();
     resetRobot();
     updateBlockCount();
@@ -288,6 +438,7 @@ export function initGameControls(onOpenVideo) {
       if (state.running || !isTeacher()) return;
       const level = getCurrentLevel();
       if (!level || !Array.isArray(level.bestSolution)) return;
+      clearDebugSession();
       loadProgramBlocks(level.bestSolution);
       resetRobot();
       updateBlockCount();

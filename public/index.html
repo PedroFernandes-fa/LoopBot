@@ -175,10 +175,17 @@
       </div>
       <div class="right">
         <div id="blockly"></div>
+        <div class="debug-bar hidden" id="f-debug-bar" role="status">
+          <span id="f-debug-step">Passo 0/0</span>
+          <span class="debug-loops" id="f-debug-loops"></span>
+        </div>
         <div class="bar">
           <span class="count" id="f-count"></span>
           <span class="spacer"></span>
           <button class="btn ghost teacher-only hidden" id="f-solucao">💡 Melhor solução</button>
+          <button class="btn ghost" id="f-speed" title="Velocidade da execução">⚡ 1x</button>
+          <button class="btn ghost" id="f-step" title="Executar um comando por vez (Debug)">⏭ Passo</button>
+          <button class="btn ghost hidden" id="f-stop-debug">⏹ Parar</button>
           <button class="btn ghost" id="f-limpar">Limpar</button>
           <button class="btn" id="f-exec">▶ Executar</button>
         </div>
@@ -249,7 +256,10 @@
       </div>
     </div>
 
-    <h3 style="margin:14px 0 10px">Ranking e progresso da turma</h3>
+    <div class="turma-ranking-head">
+      <h3 style="margin:0">Ranking e progresso da turma</h3>
+      <button type="button" class="btn ghost teacher-only hidden btn-sm" id="b-export-csv">📥 Exportar CSV</button>
+    </div>
     <div id="t-ranking"></div>
   </section>
 

@@ -138,3 +138,45 @@ test('Todas as 23 melhores soluções (bestSolution) completam a fase com 3 estr
   });
   assert.equal(totalChecked, 23);
 });
+
+test('Debug mode: passos registram stepNumber e loopStack em laços aninhados', () => {
+  const result = simulateProgram({
+    worldIndex: 1,
+    levelIndex: 2,
+    blocks: [
+      {
+        id: 'outer',
+        type: 'lb_repetir',
+        repeatCount: 3,
+        body: [
+          {
+            id: 'inner',
+            type: 'lb_repetir',
+            repeatCount: 4,
+            body: [{ id: 'm1', type: 'lb_andar', body: [] }]
+          },
+          { id: 't1', type: 'lb_dir', body: [] }
+        ]
+      }
+    ]
+  });
+
+  assert.equal(result.status, 'VICTORY');
+  assert.equal(result.steps.length, 15);
+  assert.equal(result.steps[0].stepNumber, 1);
+  assert.equal(result.steps[0].loopStack.length, 2);
+  assert.equal(result.steps[0].loopStack[0].iteration, 1);
+  assert.equal(result.steps[0].loopStack[0].total, 3);
+  assert.equal(result.steps[0].loopStack[1].iteration, 1);
+  assert.equal(result.steps[0].loopStack[1].total, 4);
+
+  // 5º passo é a 1ª virada à direita (apenas dentro do laço externo)
+  assert.equal(result.steps[4].action, 'TURN_RIGHT');
+  assert.equal(result.steps[4].loopStack.length, 1);
+  assert.equal(result.steps[4].loopStack[0].iteration, 1);
+
+  // 6º passo é o 1º andar da 2ª iteração do laço externo
+  assert.equal(result.steps[5].loopStack.length, 2);
+  assert.equal(result.steps[5].loopStack[0].iteration, 2);
+  assert.equal(result.steps[5].loopStack[1].iteration, 1);
+});

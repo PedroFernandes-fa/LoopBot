@@ -46,6 +46,7 @@ async function invokeHandler(handler, { method = 'GET', url = '/', body, cookie 
     status: res.statusCode,
     headers,
     cookie: cookiePair,
+    text: () => rawBody,
     json: () => (rawBody ? JSON.parse(rawBody) : null)
   };
 }
@@ -271,4 +272,34 @@ test('Sistema de turmas: criação, cardinalidades N:N e N:1, convites e ranking
     cookie: alunoFora.cookie
   });
   assert.equal(detailOutsider.status, 403);
+
+  // 7. Exportação de relatório CSV da turma
+  const exportProf = await invokeHandler(classesHandler, {
+    method: 'GET',
+    url: `/api/classes/export?id=${turmaA.id}`,
+    cookie: prof1.cookie
+  });
+  assert.equal(exportProf.status, 200);
+  assert.match(exportProf.headers['content-type'], /text\/csv/i);
+  assert.match(exportProf.headers['content-disposition'], /relatorio-6-ano-a\.csv/);
+  const csvText = exportProf.text();
+  assert.ok(csvText.startsWith('\uFEFFPosicao;Aluno;Email;'));
+  assert.match(csvText, /1;Clara;clara@aluno\.com;1;23;/);
+  assert.match(csvText, /2;Lucas;lucas@aluno\.com;0;23;/);
+
+  // Aluno NÃO pode exportar CSV -> 403
+  const exportStudent = await invokeHandler(classesHandler, {
+    method: 'GET',
+    url: `/api/classes/export?id=${turmaA.id}`,
+    cookie: aluno1.cookie
+  });
+  assert.equal(exportStudent.status, 403);
+
+  // Professor que não pertence à turma NÃO pode exportar CSV -> 403
+  const exportOtherProf = await invokeHandler(classesHandler, {
+    method: 'GET',
+    url: `/api/classes/export?id=${turmaA.id}`,
+    cookie: prof2.cookie
+  });
+  assert.equal(exportOtherProf.status, 403);
 });

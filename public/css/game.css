@@ -98,6 +98,45 @@
   padding-top: 8px;
   border-top: 1px solid #E4DED2;
 }
+
+.debug-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--dark2);
+  color: var(--light);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.debug-loops {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.debug-pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 138, 61, 0.22);
+  color: #FFB987;
+  font-size: 12px;
+}
+
+.turma-ranking-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 14px 0 10px;
+}
   border-radius: 12px;
   padding: 10px 14px;
   line-height: 1.4;

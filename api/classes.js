@@ -15,6 +15,7 @@ import { getQueryParam, readJsonBody, sendJson } from '../lib/http-helpers.js';
 import { requireAuth, requireRole } from '../lib/auth.js';
 import {
   addTeacherToClass,
+  buildClassCsvReport,
   createClass,
   findClassByInviteCode,
   getClassDetails,
@@ -114,6 +115,21 @@ async function handleTeachers(req, res) {
   return sendJson(res, 405, { error: 'Method Not Allowed' });
 }
 
+async function handleExport(req, res) {
+  if (req.method !== 'GET') {
+    return sendJson(res, 405, { error: 'Method Not Allowed' });
+  }
+
+  const { user } = await requireRole(req, 'teacher');
+  const classId = getQueryParam(req, 'id');
+  const report = await buildClassCsvReport(classId, user);
+
+  res.statusCode = 200;
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', `attachment; filename="${report.filename}"`);
+  res.end(report.csv);
+}
+
 export default async function handler(req, res) {
   try {
     const action = resolveAction(req);
@@ -122,6 +138,7 @@ export default async function handler(req, res) {
     if (action === 'invite') return await handleInvite(req, res);
     if (action === 'join') return await handleJoin(req, res);
     if (action === 'teachers') return await handleTeachers(req, res);
+    if (action === 'export') return await handleExport(req, res);
 
     return sendJson(res, 404, { error: 'Endpoint de turmas não encontrado.' });
   } catch (err) {
