@@ -39,12 +39,15 @@ export const api = {
     return requestJson('/api/worlds');
   },
 
-  async register({ name, email, password, role }) {
-    const data = await requestJson('/api/auth/register', {
+  async register({ name, email, password, role, inviteCode }) {
+    const payload = { name, email, password, role };
+    if (inviteCode) {
+      payload.inviteCode = inviteCode;
+    }
+    return requestJson('/api/auth/register', {
       method: 'POST',
-      body: JSON.stringify({ name, email, password, role })
+      body: JSON.stringify(payload)
     });
-    return data.user;
   },
 
   async login({ email, password }) {
@@ -77,5 +80,57 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(payload)
     });
+  },
+
+  listClasses() {
+    return requestJson('/api/classes');
+  },
+
+  async createClass(name) {
+    const data = await requestJson('/api/classes', {
+      method: 'POST',
+      body: JSON.stringify({ name })
+    });
+    return data.class;
+  },
+
+  getClassDetail(classId) {
+    return requestJson(`/api/classes/detail?id=${encodeURIComponent(classId)}`);
+  },
+
+  async lookupInvite(code) {
+    const data = await requestJson(`/api/classes/invite?code=${encodeURIComponent(code)}`);
+    return data.invite;
+  },
+
+  async regenerateInvite(classId) {
+    const data = await requestJson('/api/classes/invite', {
+      method: 'POST',
+      body: JSON.stringify({ classId })
+    });
+    return data.class;
+  },
+
+  joinClass(inviteCode) {
+    return requestJson('/api/classes/join', {
+      method: 'POST',
+      body: JSON.stringify({ inviteCode })
+    });
+  },
+
+  async addClassTeacher(classId, email) {
+    const data = await requestJson('/api/classes/teachers', {
+      method: 'POST',
+      body: JSON.stringify({ classId, email })
+    });
+    return data.class;
+  },
+
+  async removeClassTeacher(classId, teacherId) {
+    const data = await requestJson('/api/classes/teachers', {
+      method: 'DELETE',
+      body: JSON.stringify({ classId, teacherId })
+    });
+    return data.class;
   }
 };

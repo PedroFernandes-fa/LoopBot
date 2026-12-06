@@ -1,6 +1,6 @@
 /**
  * Controlador de navegação entre as telas da SPA (#s-inicio, #s-mundos,
- * #s-video, #s-fase e #s-professor). Escuta cliques em elementos [data-go],
+ * #s-video, #s-fase, #s-professor e #s-turma). Escuta cliques em elementos [data-go],
  * aplica guardas de autenticação/perfil e dispara callbacks de ciclo de vida.
  */
 const hooks = {
@@ -8,6 +8,7 @@ const hooks = {
   onLeaveVideo: () => {},
   onEnterWorlds: () => {},
   onEnterProfessor: () => {},
+  onEnterTurma: () => {},
   onEnterLevel: () => {}
 };
 
@@ -35,6 +36,9 @@ export function go(screenId) {
   }
   if (targetScreen === 'professor') {
     hooks.onEnterProfessor();
+  }
+  if (targetScreen === 'turma') {
+    hooks.onEnterTurma();
   }
   if (targetScreen === 'fase') {
     setTimeout(() => hooks.onEnterLevel(), 30);

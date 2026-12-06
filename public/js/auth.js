@@ -1,9 +1,17 @@
 /**
  * Controlador de autenticação no frontend (Login, Cadastro, validação
- * visual de senha forte, Logout e visibilidade de elementos por perfil).
+ * visual de senha forte, fluxo de convite de turma, Logout e visibilidade por perfil).
  */
 import { api } from './api.js';
-import { clearPlayer, getRoleLabel, isAuthenticated, isTeacher, setPlayer, state } from './state.js';
+import {
+  clearPendingInvite,
+  clearPlayer,
+  getRoleLabel,
+  isAuthenticated,
+  isTeacher,
+  setPlayer,
+  state
+} from './state.js';
 import { go } from './navigation.js';
 
 export function checkPasswordStrength(password) {
@@ -27,6 +35,8 @@ function hideError(el) {
   el.classList.add('hidden');
 }
 
+let setAuthTabFn = () => {};
+
 export function syncAuthUI() {
   const loggedIn = isAuthenticated();
   const teacher = isTeacher();
@@ -42,6 +52,35 @@ export function syncAuthUI() {
   document.querySelectorAll('.teacher-only').forEach((el) => {
     el.classList.toggle('hidden', !teacher);
   });
+
+  document.querySelectorAll('.student-only').forEach((el) => {
+    el.classList.toggle('hidden', !loggedIn || teacher);
+  });
+
+  applyPendingInviteUI();
+}
+
+export function applyPendingInviteUI() {
+  const banner = document.getElementById('invite-banner');
+  const classNameEl = document.getElementById('invite-class-name');
+  const studentRadio = document.querySelector('input[name="reg-role"][value="student"]');
+  const teacherRadio = document.querySelector('input[name="reg-role"][value="teacher"]');
+  const teacherOption = teacherRadio ? teacherRadio.closest('.role-option') : null;
+
+  if (!banner) return;
+
+  if (state.pendingInvite && !isAuthenticated()) {
+    classNameEl.textContent = state.pendingInvite.name;
+    banner.classList.remove('hidden');
+    if (studentRadio) studentRadio.checked = true;
+    if (teacherRadio) teacherRadio.disabled = true;
+    if (teacherOption) teacherOption.classList.add('disabled');
+    setAuthTabFn('register');
+  } else {
+    banner.classList.add('hidden');
+    if (teacherRadio) teacherRadio.disabled = false;
+    if (teacherOption) teacherOption.classList.remove('disabled');
+  }
 }
 
 function updatePasswordChecklist(password) {
@@ -73,6 +112,8 @@ export function initAuthControls({ onAuthSuccess }) {
     hideError(loginError);
     hideError(regError);
   }
+
+  setAuthTabFn = switchTab;
 
   tabLogin.addEventListener('click', () => switchTab('login'));
   tabRegister.addEventListener('click', () => switchTab('register'));
@@ -114,8 +155,9 @@ export function initAuthControls({ onAuthSuccess }) {
 
     const name = document.getElementById('reg-name').value.trim();
     const email = document.getElementById('reg-email').value.trim();
+    const inviteCode = state.pendingInvite ? state.pendingInvite.inviteCode : '';
     const roleInput = formRegister.querySelector('input[name="reg-role"]:checked');
-    const role = roleInput ? roleInput.value : 'student';
+    const role = inviteCode ? 'student' : (roleInput ? roleInput.value : 'student');
     const password = regPassword.value;
     const confirm = document.getElementById('reg-password-confirm').value;
 
@@ -139,12 +181,16 @@ export function initAuthControls({ onAuthSuccess }) {
     const submitBtn = document.getElementById('b-register');
     submitBtn.disabled = true;
     try {
-      const user = await api.register({ name, email, password, role });
-      setPlayer(user);
+      const result = await api.register({ name, email, password, role, inviteCode });
+      setPlayer(result.user);
+      if (result.joinedClass) {
+        state.currentClassId = result.joinedClass.id;
+        clearPendingInvite();
+      }
       syncAuthUI();
       formRegister.reset();
       updatePasswordChecklist('');
-      await onAuthSuccess(user);
+      await onAuthSuccess(result.user, { joinedClass: result.joinedClass });
     } catch (err) {
       showError(regError, err.message || 'Não foi possível criar a conta.');
     } finally {

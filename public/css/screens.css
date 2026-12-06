@@ -493,3 +493,201 @@ td {
   height: 100%;
   background: var(--teal);
 }
+
+/* Convite na tela de cadastro */
+.invite-banner {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(43, 168, 152, 0.18);
+  border: 1px solid rgba(43, 168, 152, 0.55);
+  color: #DDF7F2;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.role-option.disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Barra de turma do aluno na tela de mundos */
+.student-class-bar {
+  background: var(--card);
+  border-radius: 14px;
+  padding: 12px 16px;
+  margin-bottom: 14px;
+}
+
+.student-join-box,
+.student-my-class-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.student-join-box input,
+.inline-form input,
+.invite-link-row input {
+  font: inherit;
+  font-size: 14px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 2px solid #D8D1C4;
+  background: #fff;
+  color: var(--dark);
+}
+
+/* Gestão de turmas no Professor e Tela da Turma */
+#s-professor,
+#s-turma {
+  overflow-y: auto;
+}
+
+.prof-classes-section {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 18px;
+  margin-bottom: 16px;
+}
+
+.prof-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.prof-section-head h3 {
+  margin: 0;
+}
+
+.inline-form {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.inline-form input {
+  min-width: 220px;
+  flex: 1;
+}
+
+.classes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+
+.class-card {
+  background: var(--light);
+  border-radius: 14px;
+  border: 1px solid #E4DED2;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.class-card h3 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+
+.turma-manage {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+.turma-box {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.turma-box h3 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.invite-code-row,
+.invite-link-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.invite-link-row input {
+  flex: 1;
+  min-width: 180px;
+}
+
+.code-pill {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--dark);
+  color: var(--light);
+  letter-spacing: 1px;
+  font-family: "Space Grotesk", sans-serif;
+}
+
+.teachers-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.teachers-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--light);
+  padding: 8px 12px;
+  border-radius: 10px;
+}
+
+.btn-sm {
+  padding: 7px 12px;
+  font-size: 13px;
+}
+
+.class-msg {
+  margin: 4px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #B4233C;
+}
+
+.class-msg.ok {
+  color: #1F7A6E;
+}
+
+tr.me-row td {
+  background: rgba(43, 168, 152, 0.12);
+}
+
+.me-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--teal);
+  color: #fff;
+}

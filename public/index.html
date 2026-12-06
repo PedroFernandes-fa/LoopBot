@@ -37,6 +37,9 @@
 
     <!-- Card de autenticação (visitante) -->
     <div class="auth-card" id="auth-card">
+      <div class="invite-banner hidden" id="invite-banner" role="status">
+        Você foi convidado para a turma <b id="invite-class-name"></b>! Crie sua conta como <b>Aluno</b> para entrar automaticamente.
+      </div>
       <div class="auth-tabs" role="tablist">
         <button type="button" class="auth-tab active" id="tab-login" role="tab" aria-selected="true">Entrar</button>
         <button type="button" class="auth-tab" id="tab-register" role="tab" aria-selected="false">Criar conta</button>
@@ -124,6 +127,18 @@
       <button class="btn ghost teacher-only hidden" data-go="professor" style="padding:8px 14px;font-size:14px">Área do professor</button>
       <button class="btn ghost" data-logout style="padding:8px 14px;font-size:14px">Sair</button>
     </div>
+    <div class="student-class-bar student-only hidden" id="student-class-bar">
+      <div class="student-join-box" id="student-join-box">
+        <span class="muted" style="font-size:14px">Tem um código de turma?</span>
+        <input type="text" id="join-code-input" maxlength="12" placeholder="Ex: AB12CD">
+        <button type="button" class="btn" id="b-join-class" style="padding:8px 16px;font-size:14px">Entrar na turma</button>
+        <span class="class-msg hidden" id="join-feedback"></span>
+      </div>
+      <div class="student-my-class-box hidden" id="student-my-class-box">
+        <span>Turma: <b id="student-class-name"></b></span>
+        <button type="button" class="btn" id="b-open-my-class" style="padding:8px 16px;font-size:14px">Ver turma e ranking</button>
+      </div>
+    </div>
     <div class="worlds" id="worlds"></div>
   </section>
 
@@ -178,8 +193,64 @@
       <button class="btn ghost" id="p-apagar" style="padding:8px 16px;font-size:14px">Apagar progresso</button>
       <button class="btn ghost" data-logout style="padding:8px 14px;font-size:14px">Sair</button>
     </div>
+    <div class="prof-classes-section">
+      <div class="prof-section-head">
+        <h3>Minhas turmas</h3>
+        <form class="inline-form" id="form-create-class">
+          <input type="text" id="new-class-name" maxlength="60" placeholder="Nome da nova turma (ex: 6º Ano A)" required>
+          <button type="submit" class="btn" style="padding:9px 16px;font-size:14px">+ Criar turma</button>
+        </form>
+      </div>
+      <p class="class-msg hidden" id="create-class-error" role="alert"></p>
+      <div class="classes-grid" id="p-turmas"></div>
+    </div>
+
+    <h3 style="margin:18px 0 6px">Progresso geral dos alunos</h3>
     <p class="muted" style="margin:0 0 14px">Progresso dos alunos salvo no servidor LoopBot.</p>
     <div id="p-tabela"></div>
+  </section>
+
+  <!-- 6 TURMA (Progresso, Ranking e Convites) -->
+  <section class="screen" id="s-turma">
+    <div class="top">
+      <button class="back" id="t-voltar">←</button>
+      <div>
+        <h2 id="t-title">Turma</h2>
+        <p class="muted" id="t-subtitle" style="margin:2px 0 0;font-size:14px"></p>
+      </div>
+      <span class="spacer"></span>
+      <button class="btn ghost" data-go="mundos" style="padding:8px 14px;font-size:14px">Jogar</button>
+      <button class="btn ghost" data-logout style="padding:8px 14px;font-size:14px">Sair</button>
+    </div>
+
+    <div class="turma-manage teacher-only hidden" id="t-teacher-panel">
+      <div class="turma-box">
+        <h3>Convidar alunos</h3>
+        <div class="invite-code-row">
+          <span>Código: <b class="code-pill" id="t-invite-code">-</b></span>
+          <button type="button" class="btn ghost btn-sm" id="b-copy-code">Copiar código</button>
+          <button type="button" class="btn ghost btn-sm" id="b-regen-invite">Novo código</button>
+        </div>
+        <div class="invite-link-row">
+          <input type="text" id="t-invite-link" readonly aria-label="Link de convite da turma">
+          <button type="button" class="btn btn-sm" id="b-copy-link">Copiar link</button>
+        </div>
+        <p class="class-msg ok hidden" id="t-invite-msg"></p>
+      </div>
+
+      <div class="turma-box">
+        <h3>Professores da turma</h3>
+        <ul class="teachers-list" id="t-teachers-list"></ul>
+        <form class="inline-form" id="form-add-teacher">
+          <input type="email" id="add-teacher-email" placeholder="E-mail de outro professor" required>
+          <button type="submit" class="btn btn-sm">+ Adicionar</button>
+        </form>
+        <p class="class-msg hidden" id="t-teacher-msg" role="alert"></p>
+      </div>
+    </div>
+
+    <h3 style="margin:14px 0 10px">Ranking e progresso da turma</h3>
+    <div id="t-ranking"></div>
   </section>
 
   <!-- RESULTADOS -->

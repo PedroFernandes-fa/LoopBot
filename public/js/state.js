@@ -1,11 +1,13 @@
 /**
  * Estado global compartilhado do frontend.
- * Armazena os mundos carregados, o usuário autenticado, preferências de som
- * e o mundo/fase selecionados.
+ * Armazena os mundos carregados, o usuário autenticado, turma selecionada,
+ * convite pendente da URL, preferências de som e mundo/fase selecionados.
  */
 export const state = {
   worlds: [],
   player: null,
+  currentClassId: null,
+  pendingInvite: null,
   soundOn: true,
   currentWorld: 0,
   currentLevel: 0,
@@ -18,6 +20,20 @@ export function setPlayer(user) {
 
 export function clearPlayer() {
   state.player = null;
+  state.currentClassId = null;
+}
+
+export function setPendingInvite(invite) {
+  state.pendingInvite = invite || null;
+}
+
+export function clearPendingInvite() {
+  state.pendingInvite = null;
+  if (typeof window !== 'undefined' && window.history && window.location.search.includes('convite=')) {
+    const url = new URL(window.location.href);
+    url.searchParams.delete('convite');
+    window.history.replaceState({}, '', url.pathname + url.search);
+  }
 }
 
 export function isAuthenticated() {

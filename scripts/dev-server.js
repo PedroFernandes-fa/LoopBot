@@ -16,6 +16,11 @@ import authRegisterHandler from '../api/auth/register.js';
 import authLoginHandler from '../api/auth/login.js';
 import authLogoutHandler from '../api/auth/logout.js';
 import authMeHandler from '../api/auth/me.js';
+import classesIndexHandler from '../api/classes/index.js';
+import classesDetailHandler from '../api/classes/detail.js';
+import classesInviteHandler from '../api/classes/invite.js';
+import classesJoinHandler from '../api/classes/join.js';
+import classesTeachersHandler from '../api/classes/teachers.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.resolve(__dirname, '..', 'public');
@@ -38,7 +43,12 @@ const API_ROUTES = {
   '/api/auth/register': authRegisterHandler,
   '/api/auth/login': authLoginHandler,
   '/api/auth/logout': authLogoutHandler,
-  '/api/auth/me': authMeHandler
+  '/api/auth/me': authMeHandler,
+  '/api/classes': classesIndexHandler,
+  '/api/classes/detail': classesDetailHandler,
+  '/api/classes/invite': classesInviteHandler,
+  '/api/classes/join': classesJoinHandler,
+  '/api/classes/teachers': classesTeachersHandler
 };
 
 async function serveStatic(pathname, res) {

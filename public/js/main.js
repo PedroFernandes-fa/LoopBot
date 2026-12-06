@@ -1,10 +1,18 @@
 /**
  * Ponto de entrada (bootstrap) do frontend do LoopBot.
- * Inicializa todos os módulos (navegação, autenticação, som, vídeo, jogo e professor),
- * restaura a sessão existente via /api/auth/me e carrega os mundos da API.
+ * Inicializa todos os módulos (navegação, autenticação, turmas, som, vídeo, jogo e professor),
+ * detecta links de convite (?convite=CODIGO), restaura a sessão via /api/auth/me
+ * e carrega os mundos da API.
  */
 import { api } from './api.js';
-import { isAuthenticated, isTeacher, setPlayer, state } from './state.js';
+import {
+  clearPendingInvite,
+  isAuthenticated,
+  isTeacher,
+  setPendingInvite,
+  setPlayer,
+  state
+} from './state.js';
 import { initSoundToggle } from './sound.js';
 import { go, initNavigation, registerNavigationHooks } from './navigation.js';
 import { renderWorlds } from './worlds.js';
@@ -13,6 +21,13 @@ import { resizeWorkspace } from './blockly-setup.js';
 import { openLevel, drawPieces, initGameControls } from './game.js';
 import { renderProfessor, initProfessorControls } from './professor.js';
 import { initAuthControls, syncAuthUI } from './auth.js';
+import {
+  initClassControls,
+  openClassScreen,
+  renderClassDetail,
+  renderStudentClassBar,
+  renderTeacherClasses
+} from './classes.js';
 
 function handleSelectLevel(worldIndex, levelIndex) {
   state.currentWorld = worldIndex;
@@ -33,8 +48,45 @@ async function ensureWorldsLoaded() {
   }
 }
 
-async function enterAfterAuth(user) {
+async function loadInviteFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+  const code = (params.get('convite') || '').trim();
+  if (!code) return null;
+
+  try {
+    const invite = await api.lookupInvite(code);
+    setPendingInvite(invite);
+    return invite;
+  } catch (err) {
+    console.warn('Convite inválido na URL:', err.message);
+    clearPendingInvite();
+    return null;
+  }
+}
+
+async function enterAfterAuth(user, { joinedClass } = {}) {
   await ensureWorldsLoaded();
+
+  if (joinedClass) {
+    openClassScreen(joinedClass.id);
+    return;
+  }
+
+  // Se havia um convite pendente na URL e o usuário entrou como aluno, tenta vincular automaticamente
+  if (state.pendingInvite && user.role === 'student') {
+    const inviteCode = state.pendingInvite.inviteCode;
+    clearPendingInvite();
+    try {
+      const result = await api.joinClass(inviteCode);
+      setPlayer(result.user);
+      syncAuthUI();
+      openClassScreen(result.joinedClass.id);
+      return;
+    } catch (err) {
+      console.warn('Não foi possível vincular automaticamente à turma:', err.message);
+    }
+  }
+
   if (user.role === 'teacher') {
     go('professor');
   } else {
@@ -48,6 +100,7 @@ async function bootstrap() {
   initVideoControls(openLevel);
   initGameControls(openVideo);
   initProfessorControls();
+  initClassControls();
 
   registerNavigationHooks({
     canEnter(screenId) {
@@ -57,8 +110,15 @@ async function bootstrap() {
       return true;
     },
     onLeaveVideo: stopVideo,
-    onEnterWorlds: () => renderWorlds(handleSelectLevel),
-    onEnterProfessor: renderProfessor,
+    onEnterWorlds: () => {
+      renderWorlds(handleSelectLevel);
+      renderStudentClassBar();
+    },
+    onEnterProfessor: () => {
+      renderTeacherClasses();
+      renderProfessor();
+    },
+    onEnterTurma: renderClassDetail,
     onEnterLevel: () => {
       resizeWorkspace();
       drawPieces();
@@ -66,9 +126,9 @@ async function bootstrap() {
   });
 
   initAuthControls({ onAuthSuccess: enterAfterAuth });
-  syncAuthUI();
 
-  await ensureWorldsLoaded();
+  await Promise.all([ensureWorldsLoaded(), loadInviteFromUrl()]);
+  syncAuthUI();
 
   try {
     const user = await api.me();
@@ -76,7 +136,7 @@ async function bootstrap() {
     syncAuthUI();
     await enterAfterAuth(user);
   } catch {
-    // Sem sessão ativa — permanece na tela de login/cadastro
+    // Sem sessão ativa — permanece na tela de login/cadastro (com convite aplicado, se houver)
     syncAuthUI();
   }
 }
