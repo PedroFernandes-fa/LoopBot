@@ -94,9 +94,20 @@ export function openLevel() {
   }
 
   document.getElementById('f-title').textContent = `${world.name} · Fase ${state.currentLevel + 1}`;
-  document.getElementById('f-goal').innerHTML =
-    `<b>Objetivo:</b> leve o robô até a bandeira usando no máximo <b>${level.maxBlocks}</b> blocos para ganhar 3 estrelas.<br>` +
-    `<span style="color:var(--brown)">Dica: ${level.hint}</span>`;
+  const goalEl = document.getElementById('f-goal');
+  goalEl.innerHTML =
+    `<div class="goal-row">` +
+    `<span><b>Objetivo:</b> leve o robô até a bandeira usando no máximo <b>${level.maxBlocks}</b> blocos para ganhar 3 estrelas.</span>` +
+    `<button type="button" class="btn ghost btn-sm" id="b-toggle-hint">💡 Ver dica</button>` +
+    `</div>` +
+    `<div class="goal-hint hidden" id="f-hint"><b>Dica:</b> ${level.hint}</div>`;
+
+  const hintBtn = document.getElementById('b-toggle-hint');
+  const hintBox = document.getElementById('f-hint');
+  hintBtn.addEventListener('click', () => {
+    const isHidden = hintBox.classList.toggle('hidden');
+    hintBtn.textContent = isHidden ? '💡 Ver dica' : 'Ocultar dica';
+  });
 
   const board = document.getElementById('board');
   board.innerHTML = '';
