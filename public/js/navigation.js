@@ -1,9 +1,10 @@
 /**
  * Controlador de navegação entre as telas da SPA (#s-inicio, #s-mundos,
- * #s-video, #s-fase e #s-professor). Escuta cliques em elementos [data-go]
- * e dispara callbacks de ciclo de vida ao entrar ou sair de cada tela.
+ * #s-video, #s-fase e #s-professor). Escuta cliques em elementos [data-go],
+ * aplica guardas de autenticação/perfil e dispara callbacks de ciclo de vida.
  */
 const hooks = {
+  canEnter: () => true,
   onLeaveVideo: () => {},
   onEnterWorlds: () => {},
   onEnterProfessor: () => {},
@@ -15,23 +16,27 @@ export function registerNavigationHooks(newHooks) {
 }
 
 export function go(screenId) {
+  const guardResult = hooks.canEnter(screenId);
+  if (guardResult === false) return;
+  const targetScreen = typeof guardResult === 'string' ? guardResult : screenId;
+
   document.querySelectorAll('.screen').forEach((screen) => {
-    screen.classList.toggle('show', screen.id === `s-${screenId}`);
+    screen.classList.toggle('show', screen.id === `s-${targetScreen}`);
   });
   document.querySelectorAll('.overlay').forEach((overlay) => {
     overlay.classList.remove('show');
   });
 
-  if (screenId !== 'video') {
+  if (targetScreen !== 'video') {
     hooks.onLeaveVideo();
   }
-  if (screenId === 'mundos') {
+  if (targetScreen === 'mundos') {
     hooks.onEnterWorlds();
   }
-  if (screenId === 'professor') {
+  if (targetScreen === 'professor') {
     hooks.onEnterProfessor();
   }
-  if (screenId === 'fase') {
+  if (targetScreen === 'fase') {
     setTimeout(() => hooks.onEnterLevel(), 30);
   }
 }

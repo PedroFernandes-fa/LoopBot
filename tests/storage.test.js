@@ -5,14 +5,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  clearAllPlayers,
+  clearAllProgress,
+  createUser,
   getStorageMode,
-  listPlayers,
-  loginOrCreatePlayer,
-  recordPlayerVictory
+  listStudents,
+  recordUserVictory
 } from '../lib/storage.js';
 
-test('Upstash Redis REST: salva, lê e limpa progresso corretamente', async () => {
+test('Upstash Redis REST: cria usuário, salva, lê e limpa progresso corretamente', async () => {
   const originalFetch = globalThis.fetch;
   const originalUrl = process.env.UPSTASH_REDIS_REST_URL;
   const originalToken = process.env.UPSTASH_REDIS_REST_TOKEN;
@@ -48,22 +48,31 @@ test('Upstash Redis REST: salva, lê e limpa progresso corretamente', async () =
   try {
     assert.equal(getStorageMode(), 'redis');
 
-    const created = await loginOrCreatePlayer('Pedro');
+    const created = await createUser({
+      name: 'Pedro',
+      email: 'pedro@escola.com',
+      role: 'student',
+      passwordHash: 'hash-mock',
+      passwordSalt: 'salt-mock'
+    });
     assert.equal(created.name, 'Pedro');
+    assert.equal(created.role, 'student');
     assert.equal(created.completedLevels, 0);
 
-    const updated = await recordPlayerVictory('Pedro', 0, 0, 3);
+    const updated = await recordUserVictory(created.id, 0, 0, 3);
     assert.equal(updated.completedLevels, 1);
     assert.equal(updated.totalStars, 3);
     assert.equal(updated.lastLevel, 'Mundo 1 · Fase 1');
 
-    const players = await listPlayers();
-    assert.equal(players.length, 1);
-    assert.equal(players[0].completedLevels, 1);
+    const students = await listStudents();
+    assert.equal(students.length, 1);
+    assert.equal(students[0].completedLevels, 1);
 
-    await clearAllPlayers();
-    const empty = await listPlayers();
-    assert.equal(empty.length, 0);
+    await clearAllProgress();
+    const afterClear = await listStudents();
+    assert.equal(afterClear.length, 1);
+    assert.equal(afterClear[0].completedLevels, 0);
+    assert.equal(afterClear[0].totalStars, 0);
   } finally {
     globalThis.fetch = originalFetch;
     if (originalUrl === undefined) delete process.env.UPSTASH_REDIS_REST_URL;

@@ -1,10 +1,10 @@
 /**
  * Ponto de entrada (bootstrap) do frontend do LoopBot.
- * Inicializa todos os módulos (navegação, som, vídeo, jogo e professor),
- * carrega os mundos da API e configura o botão "Jogar" da tela inicial.
+ * Inicializa todos os módulos (navegação, autenticação, som, vídeo, jogo e professor),
+ * restaura a sessão existente via /api/auth/me e carrega os mundos da API.
  */
 import { api } from './api.js';
-import { state, loadLastPlayerName, saveLastPlayerName } from './state.js';
+import { isAuthenticated, isTeacher, setPlayer, state } from './state.js';
 import { initSoundToggle } from './sound.js';
 import { go, initNavigation, registerNavigationHooks } from './navigation.js';
 import { renderWorlds } from './worlds.js';
@@ -12,6 +12,7 @@ import { openVideo, stopVideo, initVideoControls } from './video.js';
 import { resizeWorkspace } from './blockly-setup.js';
 import { openLevel, drawPieces, initGameControls } from './game.js';
 import { renderProfessor, initProfessorControls } from './professor.js';
+import { initAuthControls, syncAuthUI } from './auth.js';
 
 function handleSelectLevel(worldIndex, levelIndex) {
   state.currentWorld = worldIndex;
@@ -23,6 +24,24 @@ function handleSelectLevel(worldIndex, levelIndex) {
   }
 }
 
+async function ensureWorldsLoaded() {
+  if (state.worlds.length) return;
+  try {
+    state.worlds = await api.getWorlds();
+  } catch (err) {
+    console.error('Erro ao carregar mundos:', err);
+  }
+}
+
+async function enterAfterAuth(user) {
+  await ensureWorldsLoaded();
+  if (user.role === 'teacher') {
+    go('professor');
+  } else {
+    go('mundos');
+  }
+}
+
 async function bootstrap() {
   initNavigation();
   initSoundToggle();
@@ -31,6 +50,12 @@ async function bootstrap() {
   initProfessorControls();
 
   registerNavigationHooks({
+    canEnter(screenId) {
+      if (screenId === 'inicio') return true;
+      if (!isAuthenticated()) return 'inicio';
+      if (screenId === 'professor' && !isTeacher()) return 'mundos';
+      return true;
+    },
     onLeaveVideo: stopVideo,
     onEnterWorlds: () => renderWorlds(handleSelectLevel),
     onEnterProfessor: renderProfessor,
@@ -40,29 +65,20 @@ async function bootstrap() {
     }
   });
 
-  const nameInput = document.getElementById('nome');
-  nameInput.value = loadLastPlayerName();
+  initAuthControls({ onAuthSuccess: enterAfterAuth });
+  syncAuthUI();
+
+  await ensureWorldsLoaded();
 
   try {
-    state.worlds = await api.getWorlds();
-  } catch (err) {
-    console.error('Erro ao carregar mundos:', err);
+    const user = await api.me();
+    setPlayer(user);
+    syncAuthUI();
+    await enterAfterAuth(user);
+  } catch {
+    // Sem sessão ativa — permanece na tela de login/cadastro
+    syncAuthUI();
   }
-
-  document.getElementById('b-jogar').addEventListener('click', async () => {
-    const rawName = nameInput.value.trim() || 'Aluno';
-    try {
-      const player = await api.loginPlayer(rawName);
-      state.player = player;
-      saveLastPlayerName(player.name);
-      if (!state.worlds.length) {
-        state.worlds = await api.getWorlds();
-      }
-      go('mundos');
-    } catch (err) {
-      console.error('Erro ao iniciar sessão do jogador:', err);
-    }
-  });
 }
 
 bootstrap();

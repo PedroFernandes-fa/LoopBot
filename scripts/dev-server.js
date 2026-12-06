@@ -12,6 +12,10 @@ import healthHandler from '../api/health.js';
 import worldsHandler from '../api/worlds.js';
 import playersHandler from '../api/players.js';
 import simulateHandler from '../api/simulate.js';
+import authRegisterHandler from '../api/auth/register.js';
+import authLoginHandler from '../api/auth/login.js';
+import authLogoutHandler from '../api/auth/logout.js';
+import authMeHandler from '../api/auth/me.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.resolve(__dirname, '..', 'public');
@@ -30,7 +34,11 @@ const API_ROUTES = {
   '/api/health': healthHandler,
   '/api/worlds': worldsHandler,
   '/api/players': playersHandler,
-  '/api/simulate': simulateHandler
+  '/api/simulate': simulateHandler,
+  '/api/auth/register': authRegisterHandler,
+  '/api/auth/login': authLoginHandler,
+  '/api/auth/logout': authLogoutHandler,
+  '/api/auth/me': authMeHandler
 };
 
 async function serveStatic(pathname, res) {
