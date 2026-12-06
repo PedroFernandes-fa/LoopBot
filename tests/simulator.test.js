@@ -46,9 +46,9 @@ test('Mundo 2 Fase 1: calcula blocos economizados com laço repetir', () => {
   assert.equal(result.blocksSaved, 3);
 });
 
-test('Mundo 3 Fase 3: resolve a espiral com laços condicionais', () => {
+test('Mundo 5 Fase 3: resolve a espiral com laços condicionais aninhados', () => {
   const result = simulateProgram({
-    worldIndex: 2,
+    worldIndex: 4,
     levelIndex: 2,
     blocks: [
       {
@@ -113,9 +113,11 @@ test('Detecta programa incompleto que não alcança a bandeira', () => {
   assert.equal(result.status, 'INCOMPLETE');
 });
 
-test('Todas as 9 melhores soluções (bestSolution) completam a fase com 3 estrelas', () => {
+test('Todas as 23 melhores soluções (bestSolution) completam a fase com 3 estrelas', () => {
+  let totalChecked = 0;
   WORLDS.forEach((world, worldIndex) => {
     world.levels.forEach((level, levelIndex) => {
+      totalChecked++;
       assert.ok(Array.isArray(level.bestSolution) && level.bestSolution.length > 0);
       const result = simulateProgram({
         worldIndex,
@@ -134,4 +136,5 @@ test('Todas as 9 melhores soluções (bestSolution) completam a fase com 3 estre
       );
     });
   });
+  assert.equal(totalChecked, 23);
 });

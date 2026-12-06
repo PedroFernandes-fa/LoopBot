@@ -223,12 +223,15 @@
 }
 
 /* Mundos */
+#s-mundos {
+  overflow-y: auto;
+}
+
 .worlds {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 18px;
-  flex: 1;
-  min-height: 0;
+  align-content: start;
 }
 
 .world {
@@ -371,6 +374,7 @@
 .mb.v { background: #8A5CD6; }
 .mb.r { background: #E07A1F; }
 .mb.w { background: #C2185B; }
+.mb.d { background: #00897B; }
 
 .mb .in {
   display: flex;

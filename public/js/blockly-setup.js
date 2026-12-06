@@ -57,23 +57,45 @@ function defineCustomBlocks() {
     },
     {
       type: 'lb_enquanto',
-      message0: 'repetir enquanto houver caminho à frente',
+      message0: 'enquanto houver caminho à frente, repetir',
       message1: '%1',
       args1: [{ type: 'input_statement', name: 'DO' }],
       previousStatement: null,
       nextStatement: null,
       colour: '#C2185B',
-      tooltip: 'Repete enquanto não houver parede na frente'
+      tooltip: 'Testa antes e repete enquanto não houver parede na frente (while)'
     },
     {
       type: 'lb_ate',
-      message0: 'repetir até chegar na bandeira',
+      message0: 'enquanto não chegar na bandeira, repetir',
       message1: '%1',
       args1: [{ type: 'input_statement', name: 'DO' }],
       previousStatement: null,
       nextStatement: null,
       colour: '#C2185B',
-      tooltip: 'Repete até o robô chegar na bandeira'
+      tooltip: 'Testa antes e repete até o robô chegar na bandeira (while)'
+    },
+    {
+      type: 'lb_faca_enquanto',
+      message0: 'repetir',
+      message1: '%1',
+      args1: [{ type: 'input_statement', name: 'DO' }],
+      message2: 'enquanto houver caminho à frente',
+      previousStatement: null,
+      nextStatement: null,
+      colour: '#00897B',
+      tooltip: 'Executa ao menos uma vez e repete enquanto houver caminho à frente (do-while)'
+    },
+    {
+      type: 'lb_faca_ate',
+      message0: 'repetir',
+      message1: '%1',
+      args1: [{ type: 'input_statement', name: 'DO' }],
+      message2: 'enquanto não chegar na bandeira',
+      previousStatement: null,
+      nextStatement: null,
+      colour: '#00897B',
+      tooltip: 'Executa ao menos uma vez e repete até chegar na bandeira (do-while)'
     }
   ]);
 }
@@ -81,13 +103,30 @@ function defineCustomBlocks() {
 function buildToolbox(worldIndex) {
   const blockItem = (type) => ({ kind: 'block', type });
   const contents = [blockItem('lb_andar'), blockItem('lb_esq'), blockItem('lb_dir')];
-  if (worldIndex >= 1) {
+
+  // Mundo 2: somente for ("repetir X, Y vezes")
+  if (worldIndex === 1) {
     contents.push(blockItem('lb_repetir'));
   }
-  if (worldIndex >= 2) {
+  // Mundo 3: somente while ("enquanto Y for verdadeiro, repetir X")
+  if (worldIndex === 2) {
     contents.push(blockItem('lb_enquanto'));
     contents.push(blockItem('lb_ate'));
   }
+  // Mundo 4: somente do-while ("repetir X, enquanto Y for verdadeiro")
+  if (worldIndex === 3) {
+    contents.push(blockItem('lb_faca_enquanto'));
+    contents.push(blockItem('lb_faca_ate'));
+  }
+  // Mundo 5: todos os laços para aninhamento e combinações
+  if (worldIndex >= 4) {
+    contents.push(blockItem('lb_repetir'));
+    contents.push(blockItem('lb_enquanto'));
+    contents.push(blockItem('lb_ate'));
+    contents.push(blockItem('lb_faca_enquanto'));
+    contents.push(blockItem('lb_faca_ate'));
+  }
+
   return { kind: 'flyoutToolbox', contents };
 }
 

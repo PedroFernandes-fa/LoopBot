@@ -2,6 +2,8 @@
 
 Aplicação educacional para ensinar laços de repetição programando um robô com blocos (Blockly), refatorada em arquitetura modular **100% Node.js (ES Modules)** pronta para deploy direto na **Vercel**, sem dependências externas obrigatórias.
 
+**Acesse online:** https://loop-bot-blue.vercel.app/
+
 ## Estrutura do Projeto
 
 ```text

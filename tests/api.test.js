@@ -57,14 +57,21 @@ test('GET /api/health responde ok', async () => {
   assert.equal(res.json().status, 'ok');
 });
 
-test('GET /api/worlds retorna os 3 mundos com 3 fases cada', async () => {
+test('GET /api/worlds retorna os 5 mundos (3 fases no Mundo 1 e 5 fases nos Mundos 2-5)', async () => {
   const res = await invokeHandler(worldsHandler, { method: 'GET' });
   assert.equal(res.status, 200);
   const worlds = res.json();
-  assert.equal(worlds.length, 3);
+  assert.equal(worlds.length, 5);
   assert.equal(worlds[0].name, 'Mundo 1');
   assert.equal(worlds[0].levels.length, 3);
-  assert.equal(worlds[2].theme, 'Repetir com condição');
+  assert.equal(worlds[1].levels.length, 5);
+  assert.equal(worlds[2].levels.length, 5);
+  assert.equal(worlds[3].levels.length, 5);
+  assert.equal(worlds[4].levels.length, 5);
+  assert.match(worlds[1].theme, /for/i);
+  assert.match(worlds[2].theme, /while/i);
+  assert.match(worlds[3].theme, /do-while/i);
+  assert.match(worlds[4].theme, /aninhados/i);
 });
 
 test('Fluxo completo autenticado: aluno cadastra, simula vitória e recupera progresso em /api/auth/me', async () => {
