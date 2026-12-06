@@ -1,6 +1,6 @@
 /**
  * Testes de integração dos endpoints da API (/api/health, /api/worlds,
- * /api/players e /api/simulate), executando os handlers diretamente em memória.
+ * /api/auth e /api/simulate), executando os handlers diretamente em memória.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -12,7 +12,6 @@ process.env.LOOPBOT_DATA_FILE = path.join(os.tmpdir(), `loopbot-api-test-${proce
 
 import healthHandler from '../api/health.js';
 import worldsHandler from '../api/worlds.js';
-import playersHandler from '../api/players.js';
 import simulateHandler from '../api/simulate.js';
 import authHandler from '../api/auth.js';
 import { resetAllUsers } from '../lib/storage.js';
@@ -68,7 +67,7 @@ test('GET /api/worlds retorna os 3 mundos com 3 fases cada', async () => {
   assert.equal(worlds[2].theme, 'Repetir com condição');
 });
 
-test('Fluxo completo autenticado: aluno joga, professor lista e apaga progresso', async () => {
+test('Fluxo completo autenticado: aluno cadastra, simula vitória e recupera progresso em /api/auth/me', async () => {
   await resetAllUsers();
 
   const studentReg = await invokeHandler(authHandler, {
@@ -103,31 +102,12 @@ test('Fluxo completo autenticado: aluno joga, professor lista e apaga progresso'
   assert.equal(sim.stars, 3);
   assert.equal(sim.player.completedLevels, 1);
 
-  const teacherReg = await invokeHandler(authHandler, {
-    method: 'POST',
-    url: '/api/auth/register',
-    body: {
-      name: 'Professora Maria',
-      email: 'maria@loopbot.dev',
-      role: 'teacher',
-      password: 'LoopBot2@'
-    }
-  });
-  assert.equal(teacherReg.status, 201);
-
-  const listRes = await invokeHandler(playersHandler, {
+  const meRes = await invokeHandler(authHandler, {
     method: 'GET',
-    cookie: teacherReg.cookie
+    url: '/api/auth/me',
+    cookie: studentReg.cookie
   });
-  assert.equal(listRes.status, 200);
-  const list = listRes.json();
-  assert.equal(list.length, 1);
-  assert.equal(list[0].name, 'Pedro');
-  assert.equal(list[0].totalStars, 3);
-
-  const delAfter = await invokeHandler(playersHandler, {
-    method: 'DELETE',
-    cookie: teacherReg.cookie
-  });
-  assert.equal(delAfter.status, 204);
+  assert.equal(meRes.status, 200);
+  assert.equal(meRes.json().user.name, 'Pedro');
+  assert.equal(meRes.json().user.totalStars, 3);
 });

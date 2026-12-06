@@ -19,7 +19,6 @@ import { renderWorlds } from './worlds.js';
 import { openVideo, stopVideo, initVideoControls } from './video.js';
 import { resizeWorkspace } from './blockly-setup.js';
 import { openLevel, drawPieces, initGameControls } from './game.js';
-import { renderProfessor, initProfessorControls } from './professor.js';
 import { initAuthControls, syncAuthUI } from './auth.js';
 import {
   initClassControls,
@@ -99,7 +98,6 @@ async function bootstrap() {
   initSoundToggle();
   initVideoControls(openLevel);
   initGameControls(openVideo);
-  initProfessorControls();
   initClassControls();
 
   registerNavigationHooks({
@@ -114,10 +112,7 @@ async function bootstrap() {
       renderWorlds(handleSelectLevel);
       renderStudentClassBar();
     },
-    onEnterProfessor: () => {
-      renderTeacherClasses();
-      renderProfessor();
-    },
+    onEnterProfessor: renderTeacherClasses,
     onEnterTurma: renderClassDetail,
     onEnterLevel: () => {
       resizeWorkspace();

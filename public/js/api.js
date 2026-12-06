@@ -67,14 +67,6 @@ export const api = {
     return data.user;
   },
 
-  listPlayers() {
-    return requestJson('/api/players');
-  },
-
-  clearAllProgress() {
-    return requestJson('/api/players', { method: 'DELETE' });
-  },
-
   simulateProgram(payload) {
     return requestJson('/api/simulate', {
       method: 'POST',

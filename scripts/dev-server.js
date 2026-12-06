@@ -10,7 +10,6 @@ import { fileURLToPath } from 'node:url';
 
 import healthHandler from '../api/health.js';
 import worldsHandler from '../api/worlds.js';
-import playersHandler from '../api/players.js';
 import simulateHandler from '../api/simulate.js';
 import authHandler from '../api/auth.js';
 import classesHandler from '../api/classes.js';
@@ -31,7 +30,6 @@ const MIME_TYPES = {
 const API_ROUTES = {
   '/api/health': healthHandler,
   '/api/worlds': worldsHandler,
-  '/api/players': playersHandler,
   '/api/simulate': simulateHandler,
   '/api/auth': authHandler,
   '/api/classes': classesHandler

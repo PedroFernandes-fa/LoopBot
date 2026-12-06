@@ -19,7 +19,7 @@ import {
 } from '../lib/auth.js';
 import { resetAllUsers } from '../lib/storage.js';
 import authHandler from '../api/auth.js';
-import playersHandler from '../api/players.js';
+import classesHandler from '../api/classes.js';
 import simulateHandler from '../api/simulate.js';
 
 async function invokeHandler(handler, { method = 'GET', url = '/', body, cookie } = {}) {
@@ -145,18 +145,14 @@ test('Fluxo de cadastro, login, /api/auth/me, privilégios e logout', async () =
   assert.equal(meStudent.status, 200);
   assert.equal(meStudent.json().user.email, 'ana@escola.com');
 
-  // Aluno NÃO pode acessar GET /api/players nem DELETE /api/players -> 403
-  const studentList = await invokeHandler(playersHandler, {
-    method: 'GET',
-    cookie: regStudent.cookie
+  // Aluno NÃO pode criar turma -> 403
+  const studentCreateClass = await invokeHandler(classesHandler, {
+    method: 'POST',
+    url: '/api/classes',
+    cookie: regStudent.cookie,
+    body: { name: 'Turma Proibida' }
   });
-  assert.equal(studentList.status, 403);
-
-  const studentDel = await invokeHandler(playersHandler, {
-    method: 'DELETE',
-    cookie: regStudent.cookie
-  });
-  assert.equal(studentDel.status, 403);
+  assert.equal(studentCreateClass.status, 403);
 
   // Aluno consegue simular e salvar progresso
   const simRes = await invokeHandler(simulateHandler, {
@@ -190,16 +186,14 @@ test('Fluxo de cadastro, login, /api/auth/me, privilégios e logout', async () =
   assert.equal(regTeacher.status, 201);
   assert.equal(regTeacher.json().user.role, 'teacher');
 
-  // Professor consegue listar alunos -> 200 (apenas alunos aparecem)
-  const teacherList = await invokeHandler(playersHandler, {
-    method: 'GET',
-    cookie: regTeacher.cookie
+  // Professor consegue criar turma -> 201
+  const teacherClass = await invokeHandler(classesHandler, {
+    method: 'POST',
+    url: '/api/classes',
+    cookie: regTeacher.cookie,
+    body: { name: 'Turma A' }
   });
-  assert.equal(teacherList.status, 200);
-  const students = teacherList.json();
-  assert.equal(students.length, 1);
-  assert.equal(students[0].name, 'Ana Silva');
-  assert.equal(students[0].totalStars, 3);
+  assert.equal(teacherClass.status, 201);
 
   // Login com senha errada -> 401
   const badLogin = await invokeHandler(authHandler, {
@@ -217,21 +211,6 @@ test('Fluxo de cadastro, login, /api/auth/me, privilégios e logout', async () =
   });
   assert.equal(goodLogin.status, 200);
   assert.equal(goodLogin.json().user.email, 'carlos@escola.com');
-
-  // Professor apaga progresso sem excluir contas
-  const clearRes = await invokeHandler(playersHandler, {
-    method: 'DELETE',
-    cookie: goodLogin.cookie
-  });
-  assert.equal(clearRes.status, 204);
-
-  const afterClear = await invokeHandler(playersHandler, {
-    method: 'GET',
-    cookie: goodLogin.cookie
-  });
-  assert.equal(afterClear.status, 200);
-  assert.equal(afterClear.json().length, 1);
-  assert.equal(afterClear.json()[0].totalStars, 0);
 
   // Logout limpa cookie -> 204
   const logoutRes = await invokeHandler(authHandler, { method: 'POST', url: '/api/auth/logout' });
