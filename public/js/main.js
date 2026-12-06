@@ -27,6 +27,7 @@ import {
   renderStudentClassBar,
   renderTeacherClasses
 } from './classes.js';
+import { initProfileControls, renderProfile } from './profile.js';
 
 function handleSelectLevel(worldIndex, levelIndex) {
   state.currentWorld = worldIndex;
@@ -99,6 +100,7 @@ async function bootstrap() {
   initVideoControls(openLevel);
   initGameControls(openVideo);
   initClassControls();
+  initProfileControls();
 
   registerNavigationHooks({
     canEnter(screenId) {
@@ -114,6 +116,7 @@ async function bootstrap() {
     },
     onEnterProfessor: renderTeacherClasses,
     onEnterTurma: renderClassDetail,
+    onEnterPerfil: renderProfile,
     onEnterLevel: () => {
       resizeWorkspace();
       drawPieces();

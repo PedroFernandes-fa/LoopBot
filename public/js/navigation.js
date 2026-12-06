@@ -9,6 +9,7 @@ const hooks = {
   onEnterWorlds: () => {},
   onEnterProfessor: () => {},
   onEnterTurma: () => {},
+  onEnterPerfil: () => {},
   onEnterLevel: () => {}
 };
 
@@ -39,6 +40,9 @@ export function go(screenId) {
   }
   if (targetScreen === 'turma') {
     hooks.onEnterTurma();
+  }
+  if (targetScreen === 'perfil') {
+    hooks.onEnterPerfil();
   }
   if (targetScreen === 'fase') {
     setTimeout(() => hooks.onEnterLevel(), 30);

@@ -691,3 +691,114 @@ tr.me-row td {
   background: var(--teal);
   color: #fff;
 }
+
+/* Página de Perfil */
+#s-perfil {
+  overflow-y: auto;
+}
+
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.profile-card {
+  background: var(--card);
+  border-radius: 18px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.profile-card h3 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.profile-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--dark);
+  color: var(--light);
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.profile-role {
+  background: rgba(43, 168, 152, 0.16);
+  color: #1A7A6D;
+  margin-top: 4px;
+}
+
+.profile-details {
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.profile-details div {
+  background: var(--light);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.profile-details dt {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin-bottom: 2px;
+}
+
+.profile-details dd {
+  margin: 0;
+  font-size: 15px;
+  color: var(--dark);
+}
+
+.profile-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.profile-stats .stat {
+  background: var(--light);
+  text-align: center;
+}
+
+.profile-classes-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.profile-classes-list li,
+.profile-student-class {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: var(--light);
+  padding: 12px 14px;
+  border-radius: 12px;
+}
