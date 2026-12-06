@@ -3,7 +3,7 @@
  * Calcula quais mundos e fases estão liberados com base nas estrelas do jogador
  * e constrói os cartões e botões de cada fase.
  */
-import { state } from './state.js';
+import { getRoleLabel, state } from './state.js';
 
 function completedInWorld(worldIndex) {
   const world = state.worlds[worldIndex];
@@ -18,7 +18,8 @@ function isWorldUnlocked(worldIndex) {
 }
 
 export function renderWorlds(onSelectLevel) {
-  document.getElementById('ola').textContent = `Jogador: ${state.player.name}`;
+  if (!state.player) return;
+  document.getElementById('ola').textContent = `${state.player.name} (${getRoleLabel(state.player.role)})`;
   const container = document.getElementById('worlds');
   container.innerHTML = '';
 

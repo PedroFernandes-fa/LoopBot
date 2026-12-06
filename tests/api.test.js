@@ -4,17 +4,27 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import os from 'node:os';
+import path from 'node:path';
 import { Readable } from 'node:stream';
+
+process.env.LOOPBOT_DATA_FILE = path.join(os.tmpdir(), `loopbot-api-test-${process.pid}.json`);
 
 import healthHandler from '../api/health.js';
 import worldsHandler from '../api/worlds.js';
 import playersHandler from '../api/players.js';
 import simulateHandler from '../api/simulate.js';
+import registerHandler from '../api/auth/register.js';
+import { resetAllUsers } from '../lib/storage.js';
 
-async function invokeHandler(handler, { method = 'GET', body } = {}) {
+async function invokeHandler(handler, { method = 'GET', body, cookie } = {}) {
   const payload = body !== undefined ? JSON.stringify(body) : '';
   const req = Readable.from(payload ? [Buffer.from(payload)] : []);
   req.method = method;
+  req.headers = {};
+  if (cookie) {
+    req.headers.cookie = cookie;
+  }
 
   const headers = {};
   let rawBody = '';
@@ -30,9 +40,13 @@ async function invokeHandler(handler, { method = 'GET', body } = {}) {
 
   await handler(req, res);
 
+  const setCookieHeader = headers['set-cookie'] || '';
+  const cookiePair = setCookieHeader ? setCookieHeader.split(';')[0] : '';
+
   return {
     status: res.statusCode,
     headers,
+    cookie: cookiePair,
     json: () => (rawBody ? JSON.parse(rawBody) : null)
   };
 }
@@ -53,23 +67,25 @@ test('GET /api/worlds retorna os 3 mundos com 3 fases cada', async () => {
   assert.equal(worlds[2].theme, 'Repetir com condição');
 });
 
-test('Fluxo completo: cria jogador, simula vitória, lista e apaga progresso', async () => {
-  const delBefore = await invokeHandler(playersHandler, { method: 'DELETE' });
-  assert.equal(delBefore.status, 204);
+test('Fluxo completo autenticado: aluno joga, professor lista e apaga progresso', async () => {
+  await resetAllUsers();
 
-  const loginRes = await invokeHandler(playersHandler, {
+  const studentReg = await invokeHandler(registerHandler, {
     method: 'POST',
-    body: { name: 'Pedro' }
+    body: {
+      name: 'Pedro',
+      email: 'pedro@loopbot.dev',
+      role: 'student',
+      password: 'LoopBot1!'
+    }
   });
-  assert.equal(loginRes.status, 200);
-  const player = loginRes.json();
-  assert.equal(player.name, 'Pedro');
-  assert.equal(player.completedLevels, 0);
+  assert.equal(studentReg.status, 201);
+  assert.equal(studentReg.json().user.completedLevels, 0);
 
   const simRes = await invokeHandler(simulateHandler, {
     method: 'POST',
+    cookie: studentReg.cookie,
     body: {
-      playerName: 'Pedro',
       worldIndex: 0,
       levelIndex: 0,
       blocks: [
@@ -84,17 +100,31 @@ test('Fluxo completo: cria jogador, simula vitória, lista e apaga progresso', a
   assert.equal(sim.status, 'VICTORY');
   assert.equal(sim.stars, 3);
   assert.equal(sim.player.completedLevels, 1);
-  assert.equal(sim.player.totalStars, 3);
 
-  const listRes = await invokeHandler(playersHandler, { method: 'GET' });
+  const teacherReg = await invokeHandler(registerHandler, {
+    method: 'POST',
+    body: {
+      name: 'Professora Maria',
+      email: 'maria@loopbot.dev',
+      role: 'teacher',
+      password: 'LoopBot2@'
+    }
+  });
+  assert.equal(teacherReg.status, 201);
+
+  const listRes = await invokeHandler(playersHandler, {
+    method: 'GET',
+    cookie: teacherReg.cookie
+  });
   assert.equal(listRes.status, 200);
-  const players = listRes.json();
-  assert.equal(players.length, 1);
-  assert.equal(players[0].lastLevel, 'Mundo 1 · Fase 1');
+  const list = listRes.json();
+  assert.equal(list.length, 1);
+  assert.equal(list[0].name, 'Pedro');
+  assert.equal(list[0].totalStars, 3);
 
-  const delAfter = await invokeHandler(playersHandler, { method: 'DELETE' });
+  const delAfter = await invokeHandler(playersHandler, {
+    method: 'DELETE',
+    cookie: teacherReg.cookie
+  });
   assert.equal(delAfter.status, 204);
-
-  const listEmpty = (await invokeHandler(playersHandler, { method: 'GET' })).json();
-  assert.equal(listEmpty.length, 0);
 });

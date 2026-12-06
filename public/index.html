@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Página principal (SPA) do LoopBot.
-  Contém as 5 telas da aplicação (Início, Mundos, Vídeo, Fase e Área do Professor)
+  Contém as 5 telas da aplicação (Início/Auth, Mundos, Vídeo, Fase e Área do Professor)
   e os modais de resultado (Vitória e Erro), além de importar o CSS modular,
   o Blockly offline (/vendor) e o ponto de entrada JS (/js/main.js).
 -->
@@ -20,22 +20,97 @@
 </head>
 <body>
 
-  <!-- 1 INÍCIO -->
+  <!-- 1 INÍCIO / LOGIN E CADASTRO -->
   <section class="screen show" id="s-inicio">
-    <svg class="bob" width="120" height="120" viewBox="0 0 100 100" aria-label="Robô LoopBot">
-      <rect x="15" y="30" width="70" height="55" rx="14" fill="#2BA898"/>
-      <rect x="30" y="45" width="14" height="14" rx="4" fill="#14182B"/>
-      <rect x="56" y="45" width="14" height="14" rx="4" fill="#14182B"/>
-      <rect x="38" y="68" width="24" height="7" rx="3" fill="#14182B"/>
-      <line x1="50" y1="30" x2="50" y2="12" stroke="#2BA898" stroke-width="5"/>
-      <circle cx="50" cy="10" r="7" fill="#FF8A3D"/>
-    </svg>
-    <h1>LoopBot</h1>
-    <p class="muted" style="color:#B9BCCB;margin:0;font-size:18px">Aprenda laços de repetição programando um robô</p>
-    <input id="nome" placeholder="Digite seu nome" maxlength="30">
-    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
-      <button class="btn" id="b-jogar">Jogar</button>
-      <button class="btn ghost" style="color:var(--light)" data-go="professor">Área do professor</button>
+    <div class="inicio-head">
+      <svg class="bob" width="88" height="88" viewBox="0 0 100 100" aria-label="Robô LoopBot">
+        <rect x="15" y="30" width="70" height="55" rx="14" fill="#2BA898"/>
+        <rect x="30" y="45" width="14" height="14" rx="4" fill="#14182B"/>
+        <rect x="56" y="45" width="14" height="14" rx="4" fill="#14182B"/>
+        <rect x="38" y="68" width="24" height="7" rx="3" fill="#14182B"/>
+        <line x1="50" y1="30" x2="50" y2="12" stroke="#2BA898" stroke-width="5"/>
+        <circle cx="50" cy="10" r="7" fill="#FF8A3D"/>
+      </svg>
+      <h1>LoopBot</h1>
+      <p class="muted" style="color:#B9BCCB;margin:0;font-size:16px">Aprenda laços de repetição programando um robô</p>
+    </div>
+
+    <!-- Card de autenticação (visitante) -->
+    <div class="auth-card" id="auth-card">
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab active" id="tab-login" role="tab" aria-selected="true">Entrar</button>
+        <button type="button" class="auth-tab" id="tab-register" role="tab" aria-selected="false">Criar conta</button>
+      </div>
+
+      <!-- Formulário de Login -->
+      <form class="auth-form" id="form-login" novalidate>
+        <label class="field">
+          <span>E-mail</span>
+          <input type="email" id="login-email" autocomplete="email" placeholder="voce@exemplo.com" required>
+        </label>
+        <label class="field">
+          <span>Senha</span>
+          <input type="password" id="login-password" autocomplete="current-password" placeholder="Sua senha" required>
+        </label>
+        <p class="auth-error hidden" id="login-error" role="alert"></p>
+        <button type="submit" class="btn" id="b-login">Entrar</button>
+      </form>
+
+      <!-- Formulário de Cadastro -->
+      <form class="auth-form hidden" id="form-register" novalidate>
+        <label class="field">
+          <span>Nome</span>
+          <input type="text" id="reg-name" autocomplete="name" maxlength="50" placeholder="Seu nome completo" required>
+        </label>
+        <label class="field">
+          <span>E-mail</span>
+          <input type="email" id="reg-email" autocomplete="email" placeholder="voce@exemplo.com" required>
+        </label>
+
+        <div class="field">
+          <span>Tipo de conta</span>
+          <div class="role-picker" role="radiogroup" aria-label="Tipo de conta">
+            <label class="role-option">
+              <input type="radio" name="reg-role" value="student" checked>
+              <span><b>Aluno</b><small>Jogar fases e evoluir</small></span>
+            </label>
+            <label class="role-option">
+              <input type="radio" name="reg-role" value="teacher">
+              <span><b>Professor</b><small>Acompanhar alunos</small></span>
+            </label>
+          </div>
+        </div>
+
+        <label class="field">
+          <span>Senha</span>
+          <input type="password" id="reg-password" autocomplete="new-password" placeholder="Crie uma senha forte" required>
+        </label>
+        <ul class="pwd-rules" id="pwd-rules" aria-label="Requisitos da senha">
+          <li data-rule="minLength">Mínimo de 8 caracteres</li>
+          <li data-rule="hasLowercase">1 letra minúscula (a-z)</li>
+          <li data-rule="hasUppercase">1 letra maiúscula (A-Z)</li>
+          <li data-rule="hasNumber">1 número (0-9)</li>
+          <li data-rule="hasSymbol">1 símbolo (!@#$%...)</li>
+        </ul>
+
+        <label class="field">
+          <span>Confirmar senha</span>
+          <input type="password" id="reg-password-confirm" autocomplete="new-password" placeholder="Repita a senha" required>
+        </label>
+        <p class="auth-error hidden" id="reg-error" role="alert"></p>
+        <button type="submit" class="btn" id="b-register">Criar conta</button>
+      </form>
+    </div>
+
+    <!-- Painel quando já autenticado -->
+    <div class="auth-card auth-welcome hidden" id="auth-welcome">
+      <p class="welcome-title">Olá, <b id="welcome-name"></b></p>
+      <span class="role-badge" id="welcome-role"></span>
+      <div class="welcome-actions">
+        <button type="button" class="btn" data-go="mundos">Jogar</button>
+        <button type="button" class="btn ghost teacher-only hidden" style="color:var(--light)" data-go="professor">Área do professor</button>
+        <button type="button" class="btn ghost" style="color:var(--light)" data-logout>Sair</button>
+      </div>
     </div>
   </section>
 
@@ -46,6 +121,8 @@
       <h2>Escolha o mundo</h2>
       <span class="spacer"></span>
       <span class="muted" id="ola"></span>
+      <button class="btn ghost teacher-only hidden" data-go="professor" style="padding:8px 14px;font-size:14px">Área do professor</button>
+      <button class="btn ghost" data-logout style="padding:8px 14px;font-size:14px">Sair</button>
     </div>
     <div class="worlds" id="worlds"></div>
   </section>
@@ -97,7 +174,9 @@
       <button class="back" data-go="inicio">←</button>
       <h2>Área do professor</h2>
       <span class="spacer"></span>
+      <button class="btn ghost" data-go="mundos" style="padding:8px 14px;font-size:14px">Jogar</button>
       <button class="btn ghost" id="p-apagar" style="padding:8px 16px;font-size:14px">Apagar progresso</button>
+      <button class="btn ghost" data-logout style="padding:8px 14px;font-size:14px">Sair</button>
     </div>
     <p class="muted" style="margin:0 0 14px">Progresso dos alunos salvo no servidor LoopBot.</p>
     <div id="p-tabela"></div>

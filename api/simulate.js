@@ -1,11 +1,12 @@
 /**
  * Endpoint POST /api/simulate
  * Recebe a árvore de blocos montada no Blockly, executa a simulação do robô
- * no servidor e, em caso de vitória, salva as estrelas do aluno no armazenamento.
+ * no servidor e, em caso de vitória, salva as estrelas do usuário autenticado.
  */
 import { readJsonBody, sendJson } from '../lib/http-helpers.js';
+import { requireAuth } from '../lib/auth.js';
 import { simulateProgram } from '../lib/simulator.js';
-import { recordPlayerVictory } from '../lib/storage.js';
+import { recordUserVictory } from '../lib/storage.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -13,6 +14,7 @@ export default async function handler(req, res) {
   }
 
   try {
+    const { user } = await requireAuth(req);
     const body = await readJsonBody(req);
     const worldIndex = Number(body?.worldIndex);
     const levelIndex = Number(body?.levelIndex);
@@ -21,8 +23,8 @@ export default async function handler(req, res) {
     const result = simulateProgram({ worldIndex, levelIndex, blocks });
 
     if (result.status === 'VICTORY') {
-      result.player = await recordPlayerVictory(
-        body?.playerName,
+      result.player = await recordUserVictory(
+        user.id,
         worldIndex,
         levelIndex,
         result.stars
