@@ -11,13 +11,9 @@ import { Readable } from 'node:stream';
 process.env.LOOPBOT_DATA_FILE = path.join(os.tmpdir(), `loopbot-classes-test-${process.pid}.json`);
 
 import { resetAllUsers } from '../lib/storage.js';
-import registerHandler from '../api/auth/register.js';
+import authHandler from '../api/auth.js';
 import simulateHandler from '../api/simulate.js';
-import classesIndexHandler from '../api/classes/index.js';
-import classesDetailHandler from '../api/classes/detail.js';
-import classesInviteHandler from '../api/classes/invite.js';
-import classesJoinHandler from '../api/classes/join.js';
-import classesTeachersHandler from '../api/classes/teachers.js';
+import classesHandler from '../api/classes.js';
 
 async function invokeHandler(handler, { method = 'GET', url = '/', body, cookie } = {}) {
   const payload = body !== undefined ? JSON.stringify(body) : '';
@@ -58,42 +54,49 @@ test('Sistema de turmas: criação, cardinalidades N:N e N:1, convites e ranking
   await resetAllUsers();
 
   // 1. Cadastra 2 professores e 2 alunos
-  const prof1 = await invokeHandler(registerHandler, {
+  const prof1 = await invokeHandler(authHandler, {
     method: 'POST',
+    url: '/api/auth/register',
     body: { name: 'Prof. Ana', email: 'ana@prof.com', role: 'teacher', password: 'LoopBot1!' }
   });
-  const prof2 = await invokeHandler(registerHandler, {
+  const prof2 = await invokeHandler(authHandler, {
     method: 'POST',
+    url: '/api/auth/register',
     body: { name: 'Prof. Bruno', email: 'bruno@prof.com', role: 'teacher', password: 'LoopBot1!' }
   });
-  const aluno1 = await invokeHandler(registerHandler, {
+  const aluno1 = await invokeHandler(authHandler, {
     method: 'POST',
+    url: '/api/auth/register',
     body: { name: 'Lucas', email: 'lucas@aluno.com', role: 'student', password: 'LoopBot1!' }
   });
-  const alunoFora = await invokeHandler(registerHandler, {
+  const alunoFora = await invokeHandler(authHandler, {
     method: 'POST',
+    url: '/api/auth/register',
     body: { name: 'Visitante', email: 'fora@aluno.com', role: 'student', password: 'LoopBot1!' }
   });
 
   // Professor sem turmas inicialmente (0 turmas permitido)
-  const emptyList = await invokeHandler(classesIndexHandler, {
+  const emptyList = await invokeHandler(classesHandler, {
     method: 'GET',
+    url: '/api/classes',
     cookie: prof1.cookie
   });
   assert.equal(emptyList.status, 200);
   assert.equal(emptyList.json().length, 0);
 
   // Aluno NÃO pode criar turma -> 403
-  const studentCreate = await invokeHandler(classesIndexHandler, {
+  const studentCreate = await invokeHandler(classesHandler, {
     method: 'POST',
+    url: '/api/classes',
     cookie: aluno1.cookie,
     body: { name: 'Turma Ilegal' }
   });
   assert.equal(studentCreate.status, 403);
 
   // Prof 1 cria 2 turmas (professor pode ter várias turmas)
-  const turmaARes = await invokeHandler(classesIndexHandler, {
+  const turmaARes = await invokeHandler(classesHandler, {
     method: 'POST',
+    url: '/api/classes',
     cookie: prof1.cookie,
     body: { name: '6º Ano A' }
   });
@@ -102,40 +105,45 @@ test('Sistema de turmas: criação, cardinalidades N:N e N:1, convites e ranking
   assert.equal(turmaA.teacherCount, 1);
   assert.ok(turmaA.inviteCode.length >= 6);
 
-  const turmaBRes = await invokeHandler(classesIndexHandler, {
+  const turmaBRes = await invokeHandler(classesHandler, {
     method: 'POST',
+    url: '/api/classes',
     cookie: prof1.cookie,
     body: { name: '7º Ano B' }
   });
   assert.equal(turmaBRes.status, 201);
   const turmaB = turmaBRes.json().class;
 
-  const prof1Classes = await invokeHandler(classesIndexHandler, {
+  const prof1Classes = await invokeHandler(classesHandler, {
     method: 'GET',
+    url: '/api/classes',
     cookie: prof1.cookie
   });
   assert.equal(prof1Classes.json().length, 2);
 
   // 2. Relação N:N professores e mínimo de 1 professor por turma
   // Não pode remover o único professor da Turma A -> 400
-  const removeLast = await invokeHandler(classesTeachersHandler, {
+  const removeLast = await invokeHandler(classesHandler, {
     method: 'DELETE',
+    url: '/api/classes/teachers',
     cookie: prof1.cookie,
     body: { classId: turmaA.id, teacherId: prof1.json().user.id }
   });
   assert.equal(removeLast.status, 400);
 
   // Não pode adicionar aluno como professor -> 400
-  const addStudentAsTeacher = await invokeHandler(classesTeachersHandler, {
+  const addStudentAsTeacher = await invokeHandler(classesHandler, {
     method: 'POST',
+    url: '/api/classes/teachers',
     cookie: prof1.cookie,
     body: { classId: turmaA.id, email: 'lucas@aluno.com' }
   });
   assert.equal(addStudentAsTeacher.status, 400);
 
   // Adiciona Prof 2 na Turma A -> agora tem 2 professores
-  const addProf2 = await invokeHandler(classesTeachersHandler, {
+  const addProf2 = await invokeHandler(classesHandler, {
     method: 'POST',
+    url: '/api/classes/teachers',
     cookie: prof1.cookie,
     body: { classId: turmaA.id, email: 'bruno@prof.com' }
   });
@@ -143,24 +151,26 @@ test('Sistema de turmas: criação, cardinalidades N:N e N:1, convites e ranking
   assert.equal(addProf2.json().class.teacherCount, 2);
 
   // Remove Prof 2 -> volta para 1 professor
-  const removeProf2 = await invokeHandler(classesTeachersHandler, {
+  const removeProf2 = await invokeHandler(classesHandler, {
     method: 'DELETE',
+    url: '/api/classes/teachers',
     cookie: prof1.cookie,
     body: { classId: turmaA.id, teacherId: prof2.json().user.id }
   });
   assert.equal(removeProf2.status, 200);
   assert.equal(removeProf2.json().class.teacherCount, 1);
 
-  // 3. Convite público + regeneração de código
-  const lookupOk = await invokeHandler(classesInviteHandler, {
+  // 3. Convite público + regeneração de código (testando também formato de rewrite da Vercel)
+  const lookupOk = await invokeHandler(classesHandler, {
     method: 'GET',
-    url: `/api/classes/invite?code=${turmaA.inviteCode}`
+    url: `/api/classes?action=invite&code=${turmaA.inviteCode}`
   });
   assert.equal(lookupOk.status, 200);
   assert.equal(lookupOk.json().invite.name, '6º Ano A');
 
-  const regenRes = await invokeHandler(classesInviteHandler, {
+  const regenRes = await invokeHandler(classesHandler, {
     method: 'POST',
+    url: '/api/classes/invite',
     cookie: prof1.cookie,
     body: { classId: turmaA.id }
   });
@@ -169,31 +179,34 @@ test('Sistema de turmas: criação, cardinalidades N:N e N:1, convites e ranking
   assert.notEqual(newCode, turmaA.inviteCode);
 
   // Código antigo não funciona mais -> 404
-  const lookupOld = await invokeHandler(classesInviteHandler, {
+  const lookupOld = await invokeHandler(classesHandler, {
     method: 'GET',
     url: `/api/classes/invite?code=${turmaA.inviteCode}`
   });
   assert.equal(lookupOld.status, 404);
 
   // 4. Relação N:1 alunos (entra na Turma A, bloqueado na Turma B)
-  const joinA = await invokeHandler(classesJoinHandler, {
+  const joinA = await invokeHandler(classesHandler, {
     method: 'POST',
+    url: '/api/classes/join',
     cookie: aluno1.cookie,
     body: { inviteCode: newCode }
   });
   assert.equal(joinA.status, 200);
   assert.equal(joinA.json().user.classId, turmaA.id);
 
-  const joinB = await invokeHandler(classesJoinHandler, {
+  const joinB = await invokeHandler(classesHandler, {
     method: 'POST',
+    url: '/api/classes/join',
     cookie: aluno1.cookie,
     body: { inviteCode: turmaB.inviteCode }
   });
   assert.equal(joinB.status, 409);
 
   // 5. Usuário sem conta cria conta via link de convite -> vira Aluno e entra automaticamente na Turma A
-  const regViaInvite = await invokeHandler(registerHandler, {
+  const regViaInvite = await invokeHandler(authHandler, {
     method: 'POST',
+    url: '/api/auth?action=register',
     body: {
       name: 'Clara',
       email: 'clara@aluno.com',
@@ -226,9 +239,9 @@ test('Sistema de turmas: criação, cardinalidades N:N e N:1, convites e ranking
   assert.equal(claraWin.json().status, 'VICTORY');
 
   // Professor visualiza detalhe e ranking (Clara em 1º com 3 estrelas, Lucas em 2º com 0)
-  const detailProf = await invokeHandler(classesDetailHandler, {
+  const detailProf = await invokeHandler(classesHandler, {
     method: 'GET',
-    url: `/api/classes/detail?id=${turmaA.id}`,
+    url: `/api/classes?action=detail&id=${turmaA.id}`,
     cookie: prof1.cookie
   });
   assert.equal(detailProf.status, 200);
@@ -242,7 +255,7 @@ test('Sistema de turmas: criação, cardinalidades N:N e N:1, convites e ranking
   assert.equal(ranking[1].totalStars, 0);
 
   // Aluno da turma consegue ver o ranking (sem inviteCode)
-  const detailStudent = await invokeHandler(classesDetailHandler, {
+  const detailStudent = await invokeHandler(classesHandler, {
     method: 'GET',
     url: `/api/classes/detail?id=${turmaA.id}`,
     cookie: aluno1.cookie
@@ -252,7 +265,7 @@ test('Sistema de turmas: criação, cardinalidades N:N e N:1, convites e ranking
   assert.equal(detailStudent.json().ranking.length, 2);
 
   // Aluno de fora NÃO pode ver a turma -> 403
-  const detailOutsider = await invokeHandler(classesDetailHandler, {
+  const detailOutsider = await invokeHandler(classesHandler, {
     method: 'GET',
     url: `/api/classes/detail?id=${turmaA.id}`,
     cookie: alunoFora.cookie

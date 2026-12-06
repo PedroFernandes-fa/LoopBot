@@ -18,17 +18,15 @@ import {
   verifySessionToken
 } from '../lib/auth.js';
 import { resetAllUsers } from '../lib/storage.js';
-import registerHandler from '../api/auth/register.js';
-import loginHandler from '../api/auth/login.js';
-import logoutHandler from '../api/auth/logout.js';
-import meHandler from '../api/auth/me.js';
+import authHandler from '../api/auth.js';
 import playersHandler from '../api/players.js';
 import simulateHandler from '../api/simulate.js';
 
-async function invokeHandler(handler, { method = 'GET', body, cookie } = {}) {
+async function invokeHandler(handler, { method = 'GET', url = '/', body, cookie } = {}) {
   const payload = body !== undefined ? JSON.stringify(body) : '';
   const req = Readable.from(payload ? [Buffer.from(payload)] : []);
   req.method = method;
+  req.url = url;
   req.headers = {};
   if (cookie) {
     req.headers.cookie = cookie;
@@ -93,8 +91,9 @@ test('Fluxo de cadastro, login, /api/auth/me, privilégios e logout', async () =
   await resetAllUsers();
 
   // Senha fraca no cadastro -> 400
-  const weakRes = await invokeHandler(registerHandler, {
+  const weakRes = await invokeHandler(authHandler, {
     method: 'POST',
+    url: '/api/auth/register',
     body: {
       name: 'Ana',
       email: 'ana@escola.com',
@@ -105,8 +104,9 @@ test('Fluxo de cadastro, login, /api/auth/me, privilégios e logout', async () =
   assert.equal(weakRes.status, 400);
 
   // Cadastro de aluno válido -> 201 com cookie HttpOnly
-  const regStudent = await invokeHandler(registerHandler, {
+  const regStudent = await invokeHandler(authHandler, {
     method: 'POST',
+    url: '/api/auth/register',
     body: {
       name: 'Ana Silva',
       email: 'ana@escola.com',
@@ -120,8 +120,9 @@ test('Fluxo de cadastro, login, /api/auth/me, privilégios e logout', async () =
   assert.ok(regStudent.cookie.startsWith('loopbot_session='));
 
   // E-mail duplicado -> 409
-  const dupRes = await invokeHandler(registerHandler, {
+  const dupRes = await invokeHandler(authHandler, {
     method: 'POST',
+    url: '/api/auth/register',
     body: {
       name: 'Outra Ana',
       email: 'ANA@escola.com',
@@ -132,12 +133,13 @@ test('Fluxo de cadastro, login, /api/auth/me, privilégios e logout', async () =
   assert.equal(dupRes.status, 409);
 
   // /api/auth/me sem cookie -> 401
-  const meAnon = await invokeHandler(meHandler, { method: 'GET' });
+  const meAnon = await invokeHandler(authHandler, { method: 'GET', url: '/api/auth/me' });
   assert.equal(meAnon.status, 401);
 
   // /api/auth/me com cookie do aluno -> 200
-  const meStudent = await invokeHandler(meHandler, {
+  const meStudent = await invokeHandler(authHandler, {
     method: 'GET',
+    url: '/api/auth/me',
     cookie: regStudent.cookie
   });
   assert.equal(meStudent.status, 200);
@@ -175,8 +177,9 @@ test('Fluxo de cadastro, login, /api/auth/me, privilégios e logout', async () =
   assert.equal(simRes.json().player.totalStars, 3);
 
   // Cadastro de professor -> 201
-  const regTeacher = await invokeHandler(registerHandler, {
+  const regTeacher = await invokeHandler(authHandler, {
     method: 'POST',
+    url: '/api/auth/register',
     body: {
       name: 'Prof. Carlos',
       email: 'carlos@escola.com',
@@ -199,15 +202,17 @@ test('Fluxo de cadastro, login, /api/auth/me, privilégios e logout', async () =
   assert.equal(students[0].totalStars, 3);
 
   // Login com senha errada -> 401
-  const badLogin = await invokeHandler(loginHandler, {
+  const badLogin = await invokeHandler(authHandler, {
     method: 'POST',
+    url: '/api/auth/login',
     body: { email: 'carlos@escola.com', password: 'WrongPassword1!' }
   });
   assert.equal(badLogin.status, 401);
 
   // Login com senha correta -> 200
-  const goodLogin = await invokeHandler(loginHandler, {
+  const goodLogin = await invokeHandler(authHandler, {
     method: 'POST',
+    url: '/api/auth/login',
     body: { email: 'carlos@escola.com', password: 'ProfBot2@' }
   });
   assert.equal(goodLogin.status, 200);
@@ -229,7 +234,7 @@ test('Fluxo de cadastro, login, /api/auth/me, privilégios e logout', async () =
   assert.equal(afterClear.json()[0].totalStars, 0);
 
   // Logout limpa cookie -> 204
-  const logoutRes = await invokeHandler(logoutHandler, { method: 'POST' });
+  const logoutRes = await invokeHandler(authHandler, { method: 'POST', url: '/api/auth/logout' });
   assert.equal(logoutRes.status, 204);
   assert.match(logoutRes.headers['set-cookie'], /Max-Age=0/);
 });

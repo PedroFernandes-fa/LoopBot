@@ -12,15 +12,8 @@ import healthHandler from '../api/health.js';
 import worldsHandler from '../api/worlds.js';
 import playersHandler from '../api/players.js';
 import simulateHandler from '../api/simulate.js';
-import authRegisterHandler from '../api/auth/register.js';
-import authLoginHandler from '../api/auth/login.js';
-import authLogoutHandler from '../api/auth/logout.js';
-import authMeHandler from '../api/auth/me.js';
-import classesIndexHandler from '../api/classes/index.js';
-import classesDetailHandler from '../api/classes/detail.js';
-import classesInviteHandler from '../api/classes/invite.js';
-import classesJoinHandler from '../api/classes/join.js';
-import classesTeachersHandler from '../api/classes/teachers.js';
+import authHandler from '../api/auth.js';
+import classesHandler from '../api/classes.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.resolve(__dirname, '..', 'public');
@@ -40,16 +33,16 @@ const API_ROUTES = {
   '/api/worlds': worldsHandler,
   '/api/players': playersHandler,
   '/api/simulate': simulateHandler,
-  '/api/auth/register': authRegisterHandler,
-  '/api/auth/login': authLoginHandler,
-  '/api/auth/logout': authLogoutHandler,
-  '/api/auth/me': authMeHandler,
-  '/api/classes': classesIndexHandler,
-  '/api/classes/detail': classesDetailHandler,
-  '/api/classes/invite': classesInviteHandler,
-  '/api/classes/join': classesJoinHandler,
-  '/api/classes/teachers': classesTeachersHandler
+  '/api/auth': authHandler,
+  '/api/classes': classesHandler
 };
+
+function resolveApiHandler(pathname) {
+  if (API_ROUTES[pathname]) return API_ROUTES[pathname];
+  if (pathname.startsWith('/api/auth/')) return authHandler;
+  if (pathname.startsWith('/api/classes/')) return classesHandler;
+  return null;
+}
 
 async function serveStatic(pathname, res) {
   const relativePath = pathname === '/' ? '/index.html' : pathname;
@@ -81,7 +74,7 @@ async function serveStatic(pathname, res) {
 export function createAppServer() {
   return http.createServer(async (req, res) => {
     const url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
-    const handler = API_ROUTES[url.pathname];
+    const handler = resolveApiHandler(url.pathname);
 
     if (handler) {
       await handler(req, res);

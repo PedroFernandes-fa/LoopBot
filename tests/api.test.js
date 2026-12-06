@@ -14,13 +14,14 @@ import healthHandler from '../api/health.js';
 import worldsHandler from '../api/worlds.js';
 import playersHandler from '../api/players.js';
 import simulateHandler from '../api/simulate.js';
-import registerHandler from '../api/auth/register.js';
+import authHandler from '../api/auth.js';
 import { resetAllUsers } from '../lib/storage.js';
 
-async function invokeHandler(handler, { method = 'GET', body, cookie } = {}) {
+async function invokeHandler(handler, { method = 'GET', url = '/', body, cookie } = {}) {
   const payload = body !== undefined ? JSON.stringify(body) : '';
   const req = Readable.from(payload ? [Buffer.from(payload)] : []);
   req.method = method;
+  req.url = url;
   req.headers = {};
   if (cookie) {
     req.headers.cookie = cookie;
@@ -70,8 +71,9 @@ test('GET /api/worlds retorna os 3 mundos com 3 fases cada', async () => {
 test('Fluxo completo autenticado: aluno joga, professor lista e apaga progresso', async () => {
   await resetAllUsers();
 
-  const studentReg = await invokeHandler(registerHandler, {
+  const studentReg = await invokeHandler(authHandler, {
     method: 'POST',
+    url: '/api/auth/register',
     body: {
       name: 'Pedro',
       email: 'pedro@loopbot.dev',
@@ -101,8 +103,9 @@ test('Fluxo completo autenticado: aluno joga, professor lista e apaga progresso'
   assert.equal(sim.stars, 3);
   assert.equal(sim.player.completedLevels, 1);
 
-  const teacherReg = await invokeHandler(registerHandler, {
+  const teacherReg = await invokeHandler(authHandler, {
     method: 'POST',
+    url: '/api/auth/register',
     body: {
       name: 'Professora Maria',
       email: 'maria@loopbot.dev',
