@@ -137,10 +137,6 @@
   flex-wrap: wrap;
   margin: 14px 0 10px;
 }
-  border-radius: 12px;
-  padding: 10px 14px;
-  line-height: 1.4;
-}
 
 .right {
   display: flex;
@@ -150,6 +146,7 @@
 }
 
 #blockly {
+  position: relative;
   flex: 1;
   min-height: 260px;
   border-radius: 14px;
